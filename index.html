@@ -670,6 +670,46 @@
             height: 14px;
         }
 
+        /* the page ends with one quiet line: what this is, and where the report is */
+        .pagefoot {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--s-3) var(--s-5);
+            margin-top: var(--s-8);
+            padding-top: var(--s-5);
+            border-top: 1px solid var(--hairline);
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .pagefoot-link {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--s-2);
+            min-height: 44px;
+            color: var(--ink);
+            font-weight: 800;
+            font-size: 13px;
+            text-decoration: none;
+        }
+
+        .pagefoot-link:hover {
+            color: var(--primary);
+        }
+
+        .pagefoot-link:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+            border-radius: 6px;
+        }
+
+        .pagefoot-link svg {
+            width: 14px;
+            height: 14px;
+        }
+
         .sr-only {
             position: absolute;
             width: 1px;
@@ -1314,6 +1354,17 @@
             </div>
         </section>
     </main>
+
+    <footer class="pagefoot">
+        <span>PetriPong · one file, no dependencies</span>
+        <a class="pagefoot-link" href="docs/PetriPong-Report.pdf" download>
+            <svg viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 2v7M4 6.5 7 9.5l3-3M2.5 11.5h9" />
+            </svg>
+            Download the PDF report
+        </a>
+    </footer>
 
     <script>const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), R = Math.random;
         // CORE
