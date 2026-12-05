@@ -612,6 +612,93 @@
             }
         }
 
+        /* ---- Toolbar: controls shared by both modes ---- */
+        .toolbar {
+            display: grid;
+            gap: var(--s-3);
+            margin-bottom: var(--s-4);
+        }
+
+        /* ---- Two dishes: one court between them ---- */
+        .stage[hidden],
+        .seg[hidden] {
+            display: none;
+        }
+
+        .stage.dual {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr) minmax(0, 1fr);
+        }
+
+        .col-l,
+        .col-c,
+        .col-r {
+            display: grid;
+            align-content: start;
+            gap: var(--s-4);
+            min-width: 0;
+        }
+
+        /* in two-dish mode nobody steers the paddles by hand */
+        .dual .court canvas {
+            cursor: default;
+            touch-action: manipulation;
+        }
+
+        .score,
+        .pts {
+            color: var(--muted);
+            font-size: 13px;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .score b,
+        .pts b {
+            color: var(--ink);
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        button[data-m].on,
+        .seg.mini button.on {
+            background: var(--secondary);
+            border-color: var(--secondary);
+            color: var(--on-primary);
+        }
+
+        .seg.mini {
+            flex: 0 0 auto;
+        }
+
+        .seg.mini button {
+            padding: 0 var(--s-3);
+            font-size: 12px;
+        }
+
+        @media (max-width: 1100px) {
+            .stage.dual {
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+            }
+        }
+
+        /* Two dishes side by side stop being readable before the single dish
+           does, so they stack earlier, with the court on top. */
+        @media (max-width: 900px) {
+            .stage.dual {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .stage.dual .col-c {
+                order: -1;
+            }
+
+            .stage.dual .brain {
+                max-width: 420px;
+                width: 100%;
+                margin-inline: auto;
+            }
+        }
+
         /* Under this width 64 columns are texture, not data: the matrix and the
            ladder are not rendered, and pinning happens on the dish instead. */
         @media (max-width: 700px) {
@@ -705,31 +792,39 @@
     </header>
 
     <main id="main">
-        <div class="stage">
+        <div class="toolbar">
+            <div class="controls">
+                <span class="group-label" id="mode-label">Mode</span>
+                <div class="seg" role="group" aria-labelledby="mode-label">
+                    <button type="button" data-m="1" class="on" aria-pressed="true">One dish</button>
+                    <button type="button" data-m="2" aria-pressed="false">Two dishes</button>
+                </div>
+                <button type="button" class="play" id="play">Pause</button>
+                <span class="group-label" id="speed-label">Speed</span>
+                <div class="seg" role="group" aria-labelledby="speed-label">
+                    <button type="button" data-s="1">1&times;</button>
+                    <button type="button" data-s="12" class="on">12&times;</button>
+                    <button type="button" data-s="60">60&times;</button>
+                </div>
+                <label class="toggle" for="lrn"><input type="checkbox" id="lrn" checked> Plasticity on</label>
+                <label class="toggle" for="snd"><input type="checkbox" id="snd"> Sound</label>
+                <span class="spacer"></span>
+                <button type="button" class="primary" id="rst">New culture</button>
+            </div>
+            <p class="caption keys">
+                <kbd>Space</kbd> play/pause &middot; <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> speed &middot;
+                <kbd>P</kbd> plasticity &middot; <kbd>M</kbd> sound &middot; <kbd>R</kbd> new culture<span
+                    data-only="1"> &middot; drag the court to steer</span><span data-only="2"> &middot; in two-dish mode
+                    both paddles are played by their own culture</span>
+            </p>
+        </div>
+
+        <div class="stage" id="stage-single">
             <div class="main-col">
                 <section class="card court" aria-label="The game">
                     <canvas id="g" role="img"
                         aria-label="Pong court. A paddle on the left tracks the ball; the whole court flashes green during a calm beat after a hit, or shows blue static during a noise burst after a miss. Drag up and down on the court to steer the paddle yourself."></canvas>
                 </section>
-
-                <div class="controls">
-                    <button type="button" class="play" id="play">Pause</button>
-                    <span class="group-label" id="speed-label">Speed</span>
-                    <div class="seg" role="group" aria-labelledby="speed-label">
-                        <button type="button" data-s="1">1&times;</button>
-                        <button type="button" data-s="12" class="on">12&times;</button>
-                        <button type="button" data-s="60">60&times;</button>
-                    </div>
-                    <label class="toggle" for="lrn"><input type="checkbox" id="lrn" checked> Plasticity on</label>
-                    <label class="toggle" for="snd"><input type="checkbox" id="snd"> Sound</label>
-                    <span class="spacer"></span>
-                    <button type="button" class="primary" id="rst">New culture</button>
-                </div>
-                <p class="caption keys">
-                    <kbd>Space</kbd> play/pause &middot; <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> speed &middot;
-                    <kbd>P</kbd> plasticity &middot; <kbd>M</kbd> sound &middot; <kbd>R</kbd> new culture &middot; drag
-                    the court to steer
-                </p>
             </div>
 
             <div class="side">
@@ -775,10 +870,97 @@
             </div>
         </div>
 
+        <div class="stage dual" id="stage-dual" hidden>
+            <div class="col-l">
+                <section class="card brain" aria-labelledby="l-title">
+                    <div class="card-head">
+                        <span class="title" id="l-title">Left dish</span>
+                        <span class="pts"><b id="l-pts">0</b> pts</span>
+                    </div>
+                    <canvas id="dl" role="img" tabindex="0"
+                        aria-label="The left paddle's culture: 64 neurons with their own random wiring and the axons that drive the left paddle. Hover or arrow through the cells to inspect one; click or press Enter to pin it, Escape to clear."></canvas>
+                    <div class="meters">
+                        <div class="meter"><span>Push down</span>
+                            <div class="track">
+                                <div class="fill" id="l-bar0"></div>
+                            </div>
+                        </div>
+                        <div class="meter"><span>Push up</span>
+                            <div class="track">
+                                <div class="fill" id="l-bar1"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chips">
+                        <span>Return rate <b id="l-rate">0%</b></span>
+                        <span>Trials <b id="l-trials">0</b></span>
+                    </div>
+                    <div class="tooltip" id="l-tip" role="status"></div>
+                </section>
+            </div>
+
+            <div class="col-c">
+                <section class="card court" aria-label="The match">
+                    <div class="card-head">
+                        <span class="title">The match</span>
+                        <span class="score"><b id="sc-l">0</b> left &middot; right <b id="sc-r">0</b></span>
+                    </div>
+                    <canvas id="g2" role="img"
+                        aria-label="Pong court with a paddle on each side. Each paddle is moved only by its own dish of neurons, and the whole court flashes green during a calm beat after a hit or blue static during a noise burst after a missed return. A point goes to the dish whose opponent let the ball past."></canvas>
+                    <div class="chips">
+                        <span id="m-state">warming up</span>
+                        <span>Best rally <b id="m-best">0</b></span>
+                        <span id="m-lead">level</span>
+                    </div>
+                </section>
+                <section class="card chart-wrap" aria-labelledby="chart2-title">
+                    <div class="card-head">
+                        <span class="title" id="chart2-title">Return rate</span>
+                        <span>40-trial average</span>
+                    </div>
+                    <canvas id="c2" role="img"
+                        aria-label="Two lines, one per dish: the rolling 40-trial share of balls each dish's paddle returned. Each line is labelled left or right at its end."></canvas>
+                    <div class="caption">Straight line is 50%. Each line is one dish, labelled at its end.</div>
+                </section>
+            </div>
+
+            <div class="col-r">
+                <section class="card brain" aria-labelledby="r-title">
+                    <div class="card-head">
+                        <span class="title" id="r-title">Right dish</span>
+                        <span class="pts"><b id="r-pts">0</b> pts</span>
+                    </div>
+                    <canvas id="dr" role="img" tabindex="0"
+                        aria-label="The right paddle's culture: 64 neurons with their own random wiring and the axons that drive the right paddle. Hover or arrow through the cells to inspect one; click or press Enter to pin it, Escape to clear."></canvas>
+                    <div class="meters">
+                        <div class="meter"><span>Push down</span>
+                            <div class="track">
+                                <div class="fill" id="r-bar0"></div>
+                            </div>
+                        </div>
+                        <div class="meter"><span>Push up</span>
+                            <div class="track">
+                                <div class="fill" id="r-bar1"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chips">
+                        <span>Return rate <b id="r-rate">0%</b></span>
+                        <span>Trials <b id="r-trials">0</b></span>
+                    </div>
+                    <div class="tooltip" id="r-tip" role="status"></div>
+                </section>
+            </div>
+        </div>
+
         <section class="card ledger" aria-labelledby="w-title">
             <div class="card-head">
                 <span class="title" id="w-title">Synapse weights</span>
                 <span class="head-right">
+                    <span class="seg mini" id="lad-side" role="group" aria-label="Which dish this matrix shows" hidden>
+                        <button type="button" data-side="l" class="on">Left</button>
+                        <button type="button" data-side="r">Right</button>
+                    </span>
                     <span id="w-meta">64 neurons &times; 12 motor cells</span>
                     <button type="button" class="clear" id="unpin" hidden>Clear pin</button>
                 </span>
