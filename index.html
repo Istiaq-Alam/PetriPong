@@ -462,7 +462,8 @@
             outline-offset: 2px;
         }
 
-        button[data-s].on {
+        button[data-s].on,
+        button[data-p].on {
             background: var(--secondary);
             border-color: var(--secondary);
             color: var(--on-primary);
@@ -732,10 +733,44 @@
         }
 
         .match-record .mr-note {
-            margin-left: auto;
             color: var(--muted);
             font-size: 11px;
             font-variant-numeric: normal;
+        }
+
+        /* the spark is the shape of the record: one bar per recent match, up for
+           a left win and down for a right one, sized by the margin */
+        .match-record .mr-spark {
+            align-self: center;
+            width: 64px;
+            height: 18px;
+            flex: 0 0 auto;
+        }
+
+        .match-record .mr-tools {
+            display: flex;
+            align-items: center;
+            gap: var(--s-4);
+            margin-left: auto;
+        }
+
+        /* the record is the one thing a reader may want to clear without
+           regrowing both dishes, so it owns its own quiet button */
+        .mr-reset {
+            min-height: 24px;
+            padding: 0 var(--s-3);
+            border: 1px solid var(--hairline);
+            border-radius: var(--r-md);
+            background: none;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .mr-reset:hover {
+            background: none;
+            border-color: var(--muted);
+            color: var(--ink);
         }
 
         button[data-m].on,
@@ -863,6 +898,29 @@
             .toolbar .controls {
                 gap: var(--s-2) var(--s-3);
             }
+
+            /* the record takes two lines here: the figures and the spark, then the
+               note and the button on one row with a 44px tap target */
+            .match-record {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 64px;
+                align-items: center;
+                gap: var(--s-2) var(--s-3);
+                padding: var(--s-3) var(--s-4);
+            }
+
+            .match-record .mr-tools {
+                grid-column: 1 / -1;
+                width: auto;
+                margin-left: 0;
+                justify-content: space-between;
+            }
+
+            .mr-reset {
+                min-height: 44px;
+                padding: 0 var(--s-4);
+                font-size: 12px;
+            }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -910,6 +968,12 @@
                     <button type="button" data-s="1">1&times;</button>
                     <button type="button" data-s="12" class="on">12&times;</button>
                     <button type="button" data-s="60">60&times;</button>
+                </div>
+                <span class="group-label" id="match-label" data-only="2">Match</span>
+                <div class="seg" role="group" aria-labelledby="match-label" data-only="2" hidden>
+                    <button type="button" data-p="3" aria-label="First to 3">3</button>
+                    <button type="button" data-p="5" class="on" aria-label="First to 5">5</button>
+                    <button type="button" data-p="10" aria-label="First to 10">10</button>
                 </div>
                 <label class="toggle" for="lrn"><input type="checkbox" id="lrn" checked> Plasticity on</label>
                 <label class="toggle" for="snd"><input type="checkbox" id="snd"> Sound</label>
@@ -1025,12 +1089,18 @@
                     </div>
                     <div class="match-record" aria-label="Match record">
                         <span class="mr"><span>Matches</span><span class="sr-only">won, left</span><b
-                                id="rec-ml">0</b><i aria-hidden="true">&ndash;</i><b id="rec-mr">0</b><span
-                                class="sr-only">right</span></span>
+                                id="rec-ml">0</b><i aria-hidden="true">&ndash;</i><span
+                                class="sr-only">right</span><b id="rec-mr">0</b></span>
                         <span class="mr"><span>Balls</span><span class="sr-only">won, left</span><b
-                                id="rec-bl">0</b><i aria-hidden="true">&ndash;</i><b id="rec-br">0</b><span
-                                class="sr-only">right</span></span>
-                        <span class="mr-note" id="rec-note">first to 5 balls</span>
+                                id="rec-bl">0</b><i aria-hidden="true">&ndash;</i><span
+                                class="sr-only">right</span><b id="rec-br">0</b></span>
+                        <canvas class="mr-spark" id="mr-spark" width="64" height="18" role="img"
+                            aria-label="Match margins"></canvas>
+                        <div class="mr-tools">
+                            <span class="mr-note" id="rec-note">first to 5 balls</span>
+                            <button type="button" class="mr-reset" id="rec-reset"
+                                aria-label="Reset match record">Reset record</button>
+                        </div>
                     </div>
                 </section>
                 <section class="card chart-wrap" aria-labelledby="chart2-title">
@@ -1224,9 +1294,12 @@
 
             const $ = id => document.getElementById(id);
             const NCX = 8, NCY = 8, DW = 320, DH = 310, CW = 320, CH = 128;
-            /* a match is a race to this many balls; the running record counts
-               every match and every ball, the scores reset at each new match */
-            const MPTS = 5;
+            /* a match is a race to this many balls; the reader picks 3, 5 or 10
+               from the toolbar. The record counts every match and every ball and
+               survives a reload, because a long session should not start over
+               because the tab was refreshed. */
+            let matchLen = 5;
+            const LENS = [3, 5, 10], REC_KEY = 'petripong-record-v1';
             const HW = 1180, HH = 160, LW = 1180, LH = 120;
 
             let mode = 1, speed = 12, paused = false, T = 0, chartHover = null, tick = 0;
@@ -1306,7 +1379,7 @@
                 const d = {
                     bx: W / 2, by: H / 2, vx: 0, vy: 0, py: H / 2, ry: H / 2,
                     hold: 0, serveTo: -1, rally: 0, best: 0, flash: 0, type: 0, learn: true,
-                    mnote: 0, mnoteSide: null
+                    mnote: 0, mnoteSide: null, margins: []
                 };
                 serve(d, -1);
                 return d;
@@ -1360,15 +1433,8 @@
                 record(s, 0);
                 other.pts++;
                 other.won++;
-                /* first to MPTS takes the match: the record keeps it, the scores
-                   start again, and the strip says who closed it */
-                if (other.pts >= MPTS) {
-                    other.mw++;
-                    dl.pts = 0;
-                    dr.pts = 0;
-                    d.mnote = 150;
-                    d.mnoteSide = other === dl ? 'l' : 'r';
-                }
+                if (other.pts >= matchLen) closeMatch(d, other);
+                else saveSoon();
                 d.rally = 0;
                 d.hold = 60;
                 d.serveTo = s === dl ? -1 : 1;
@@ -1421,8 +1487,110 @@
                 }
             }
 
+            /* first to matchLen takes the match: the record keeps it, the scores
+               start again, and the strip says who closed it */
+            function closeMatch(d, winner) {
+                const loser = winner === dl ? dr : dl;
+                /* the strip keeps the shape of the last eight matches: signed by
+                   the winner, sized by how far clear it finished */
+                const margin = Math.max(1, winner.pts - loser.pts);
+                winner.mw++;
+                d.margins.push(winner === dl ? margin : -margin);
+                if (d.margins.length > 8) d.margins.shift();
+                dl.pts = 0;
+                dr.pts = 0;
+                d.mnote = 150;
+                d.mnoteSide = winner === dl ? 'l' : 'r';
+                saveRecord();
+            }
+
             /* the duel exists from the start, so the toggle never meets a null */
             duel = newDuel();
+
+            /* ---- the record outlives the tab ---- */
+            let lastSave = 0;
+            function saveRecord() {
+                lastSave = performance.now();
+                try {
+                    localStorage.setItem(REC_KEY, JSON.stringify({
+                        len: matchLen, ml: dl.mw, mr: dr.mw, bl: dl.won, br: dr.won,
+                        mg: duel.margins, spd: speed, paused: paused
+                    }));
+                } catch (e) { /* storage can be unavailable; the page still runs */ }
+            }
+            /* balls arrive in bursts at 60x, so a mid-match save is throttled: the
+               record is exact to the last write, and a pagehide flushes it */
+            function saveSoon() {
+                if (performance.now() - lastSave < 800) return;
+                saveRecord();
+            }
+            function loadRecord() {
+                let o = null;
+                try { o = JSON.parse(localStorage.getItem(REC_KEY) || 'null'); } catch (e) { o = null; }
+                if (!o || typeof o !== 'object') return false;
+                const n = v => Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
+                if (LENS.includes(o.len)) matchLen = o.len;
+                dl.mw = n(o.ml); dr.mw = n(o.mr);
+                dl.won = n(o.bl); dr.won = n(o.br);
+                /* the strip's shape and the reader's clock, both harmless if lost */
+                duel.margins = Array.isArray(o.mg)
+                    ? o.mg.filter(v => Number.isFinite(v) && v !== 0).slice(-8)
+                    : [];
+                if ([1, 12, 60].includes(o.spd)) speed = o.spd;
+                paused = o.paused === true;
+                return true;
+            }
+            function paintRecord() {
+                $('rec-ml').textContent = dl.mw;
+                $('rec-mr').textContent = dr.mw;
+                $('rec-bl').textContent = dl.won;
+                $('rec-br').textContent = dr.won;
+                /* keep the resting note in step with the length the reader picked;
+                   a live take-it note is left alone for updateReadout to finish */
+                if (duel.mnote <= 0) $('rec-note').textContent = 'first to ' + matchLen + ' balls';
+            }
+
+            /* eight bars, newest at the right: up for a left win, down for a right
+               one, tall as the margin — the shape of the record, not another list */
+            const spcv = $('mr-spark');
+            let spx = null, sparkSig = '';
+            function drawSpark() {
+                const W2 = 64, H2 = 18, dpr = Math.min(2, window.devicePixelRatio || 1);
+                const pixelW = Math.round(W2 * dpr), pixelH = Math.round(H2 * dpr);
+                if (!spx || spcv.width !== pixelW || spcv.height !== pixelH) {
+                    spcv.width = pixelW;
+                    spcv.height = pixelH;
+                    spx = spcv.getContext('2d');
+                    spx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    sparkSig = '';   /* a resized canvas has been cleared */
+                }
+                const m = duel.margins;
+                const sig = matchLen + ':' + m.join(',');
+                if (sig === sparkSig) return;   /* the strip repaints far more often than it changes */
+                sparkSig = sig;
+                spx.clearRect(0, 0, W2, H2);
+                spx.strokeStyle = C('--hairline');
+                spx.lineWidth = 1;
+                spx.beginPath();
+                spx.moveTo(0, 8.5);
+                spx.lineTo(W2, 8.5);
+                spx.stroke();
+                const bw = 6, gap = 2, k = 8 / Math.max(1, matchLen);
+                m.forEach((v, i) => {
+                    const x = W2 - (m.length - i) * (bw + gap) + gap;
+                    const h = Math.max(2, Math.min(8, Math.abs(v) * k));
+                    spx.fillStyle = C('--ink');
+                    spx.fillRect(x, v > 0 ? 8 - h : 9, bw, h);
+                });
+                spcv.setAttribute('aria-label', m.length
+                    ? 'Margins of the last ' + m.length + (m.length === 1 ? ' match' : ' matches')
+                        + ', newest last: ' + m.map(v => (v > 0 ? 'left by ' : 'right by ') + Math.abs(v)).join(', ')
+                    : 'No matches yet');
+            }
+            loadRecord();
+            paintRecord();
+            addEventListener('pagehide', saveRecord);
+            document.addEventListener('visibilitychange', () => { if (document.hidden) saveRecord(); });
 
             /* ---- canvases, sized to the box and to the device pixel ratio ---- */
             function fit(cv, lw, lh) {
@@ -1529,17 +1697,53 @@
                     b.classList.toggle('on', on);
                     b.setAttribute('aria-pressed', String(on));
                 });
+                saveRecord();
             }
             speeds.forEach(b => b.addEventListener('click', () => setSpeed(+b.dataset.s)));
-            setSpeed(12);
+            setSpeed(speed);
             modeBtns.forEach(b => b.addEventListener('click', () => setMode(+b.dataset.m)));
+
+            const lenBtns = [...document.querySelectorAll('[data-p]')];
+            function setLen(v) {
+                matchLen = v;
+                lenBtns.forEach(b => {
+                    const on = +b.dataset.p === v;
+                    b.classList.toggle('on', on);
+                    b.setAttribute('aria-pressed', String(on));
+                });
+                /* lowering the length mid-match can close the match at once; a tie
+                   is left alone, because the next ball settles it anyway */
+                const l = dl.pts, r = dr.pts;
+                if (l >= matchLen && l > r) closeMatch(duel, dl);
+                else if (r >= matchLen && r > l) closeMatch(duel, dr);
+                paintRecord();
+                saveRecord();
+            }
+            lenBtns.forEach(b => b.addEventListener('click', () => setLen(+b.dataset.p)));
+            setLen(matchLen);
+
+            /* the record alone, not the dishes: the cultures keep their weights,
+               their pins and the points on court */
+            $('rec-reset').addEventListener('click', () => {
+                if (!window.confirm('Reset matches won, balls won, recent margins and best rally? The dishes and current match will stay as they are.')) return;
+                dl.mw = dr.mw = dl.won = dr.won = 0;
+                duel.margins.length = 0;
+                duel.best = 0;
+                duel.mnote = 0;
+                duel.mnoteSide = null;
+                paintRecord();
+                saveRecord();
+            });
 
             function setPaused(v) {
                 paused = v;
                 $('play').textContent = v ? 'Play' : 'Pause';
                 $('play').setAttribute('aria-pressed', String(v));
+                saveRecord();
             }
             $('play').addEventListener('click', () => setPaused(!paused));
+            /* the reader left it paused at some speed: come back to that */
+            setPaused(paused);
             $('lrn').addEventListener('change', e => {
                 sim.learn = e.target.checked;
                 if (duel) duel.learn = e.target.checked;
@@ -1566,6 +1770,8 @@
                 } else {
                     duel = newDuel();
                     duel.learn = $('lrn').checked;
+                    paintRecord();
+                    saveRecord();
                 }
                 heatHover = null;
                 ['tip', 'l-tip', 'r-tip'].forEach(id => $(id).classList.remove('show'));
@@ -2308,6 +2514,12 @@
                 $('sc-l').textContent = dl.pts;
                 $('sc-r').textContent = dr.pts;
                 $('m-best').textContent = d.best;
+                paintRecord();
+                drawSpark();
+                const note = $('rec-note'), live = d.mnote > 0;
+                note.textContent = live ? (d.mnoteSide === 'l' ? 'left takes it' : 'right takes it')
+                    : 'first to ' + matchLen + ' balls';
+                note.style.color = live && !paused ? (d.mnoteSide === 'l' ? C('--primary') : C('--secondary')) : C('--muted');
                 const st = $('m-state');
                 st.textContent = paused ? 'paused' : d.flash > 0 ? (d.type === 1 ? 'calm beat' : 'noise burst') : 'playing';
                 st.style.color = paused ? C('--muted') : d.flash > 0 ? (d.type === 1 ? C('--primary') : C('--secondary')) : C('--muted');
@@ -2317,6 +2529,9 @@
 
             function draw() {
                 T++;
+                /* the note under the record is timed in animation frames, not in
+                   simulation steps, so it lasts the same at every speed */
+                if (mode === 2 && duel.mnote > 0) duel.mnote--;
                 const cur = activeSide();
                 (mode === 1 ? [solo] : [dl, dr]).forEach(p => {
                     for (let q = p.pulses.length - 1; q >= 0; q--) {
@@ -2361,7 +2576,7 @@
                 new ResizeObserver(refit).observe(g2cv);
             }
             syncSolo();
-            setPaused(false);
+            setPaused(paused);
             updateReadout();
             frame();
         })();

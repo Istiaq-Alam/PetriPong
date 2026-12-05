@@ -13,7 +13,7 @@ they are trained at the same time in the same court.
 
 No build step, no dependencies, no `package.json`:
 
-- **`index.html`** — the entire program. Markup, ~800 lines of CSS, one
+- **`index.html`** — the entire program. Markup, ~860 lines of CSS, one
   `<script>` holding the simulation core and one holding the interface. Open it
   directly in a browser; no server needed.
 - **`DESIGN.md`** — the design system the page is actually built from: tokens,
@@ -211,6 +211,24 @@ The two-dish view runs the same experiment twice and puts a scoreboard on it.
   past, so it is the right dish's point. Each dish card carries its own score
   block at the foot; the match card repeats both numbers in the head and adds a
   verdict in words: `level`, `left ahead by 3`, `right ahead by 1`.
+- **A match is a race to 3, 5 or 10 — your call.** The toolbar carries a `Match`
+  switch for the length; at 3 a match is a sprint, at 10 it is a real test of
+  drift. Lowering the length below the score on court closes the current match at
+  once, and a tie is left to the next ball. When a side reaches the length the
+  scores go back to 0 and play continues without a pause; the record strip under
+  the court keeps what the reset takes away — `Matches` won and `Balls` won, both
+  `left – right`, both cumulative. Best rally is a running maximum across every
+  match, so it can outlive the match it was set in. **Reset record** clears the
+  cumulative results without replacing either dish; **New culture** also clears
+  the record because that is the control that replaces both dishes.
+- **The record survives a reload.** Match wins, balls won, the chosen length,
+  the last eight match margins, speed and paused state are written to
+  `localStorage` (throttled during a burst of points, flushed on `pagehide`), so
+  a refresh restores the scoreboard and the controls without restoring either
+  dish's weights or on-court state. **Reset record** clears the counters, margins
+  and best rally without replacing the dishes or changing the current match.
+  New matches add a signed margin to the small strip sparkline: left above the
+  baseline, right below it.
 - **The serve follows the mistake.** After a point the ball parks for 60 frames
   and then serves toward the side that missed it, so a dish that just failed gets
   the first look at the next ball instead of a free point.
