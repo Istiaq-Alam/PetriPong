@@ -9,7 +9,6 @@ they are trained at the same time in the same court.
 
 
 - Live page: https://istiaq-alam.github.io/PetriPong/ 
-- Source: https://github.com/Istiaq-Alam/PetriPong 
 - Report: [`docs/PetriPong-Report.pdf`](docs/PetriPong-Report.pdf)
 
 ---
