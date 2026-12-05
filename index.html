@@ -710,6 +710,22 @@
             height: 14px;
         }
 
+        .pagefoot-links {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--s-1) var(--s-4);
+        }
+
+        .pagefoot-link--quiet {
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .pagefoot-link--quiet:hover {
+            color: var(--ink);
+        }
+
         .sr-only {
             position: absolute;
             width: 1px;
@@ -1357,13 +1373,19 @@
 
     <footer class="pagefoot">
         <span>PetriPong · one file, no dependencies</span>
-        <a class="pagefoot-link" href="docs/PetriPong-Report.pdf" download>
-            <svg viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"
-                stroke-linecap="round" stroke-linejoin="round">
-                <path d="M7 2v7M4 6.5 7 9.5l3-3M2.5 11.5h9" />
-            </svg>
-            Download the PDF report
-        </a>
+        <div class="pagefoot-links">
+            <a class="pagefoot-link pagefoot-link--quiet" href="https://github.com/Istiq-Alam/PetriPong"
+                target="_blank" rel="noopener">Repository</a>
+            <a class="pagefoot-link pagefoot-link--quiet" href="https://istiaq-alam.github.io/PetriPong/"
+                target="_blank" rel="noopener">Live page</a>
+            <a class="pagefoot-link" href="docs/PetriPong-Report.pdf" download>
+                <svg viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor"
+                    stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 2v7M4 6.5 7 9.5l3-3M2.5 11.5h9" />
+                </svg>
+                Download the PDF report
+            </a>
+        </div>
     </footer>
 
     <script>const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), R = Math.random;
