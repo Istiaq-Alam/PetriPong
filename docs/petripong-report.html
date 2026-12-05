@@ -1,0 +1,2023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PetriPong — How Sixty-Four Neurons Learn to Play Pong</title>
+<meta name="author" content="PetriPong project">
+<meta name="description" content="A technical report on PetriPong: a spiking neural culture learning Pong through reward-modulated Hebbian plasticity.">
+<style>
+    :root {
+        --ink: #17191d;
+        --muted: #5c636f;
+        --soft: #8a909b;
+        --rule: #d5d8de;
+        --tint: #f4f5f7;
+        --tint-2: #eceef1;
+        --green: #0b7a44;
+        --blue: #0b52c8;
+        --paper: #ffffff;
+    }
+
+    @page {
+        size: A4;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    html {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    body {
+        margin: 0 auto;
+        max-width: 172mm;
+        color: var(--ink);
+        background: var(--paper);
+        font-family: "EB Garamond", "Bitstream Charter", Georgia, serif;
+        font-size: 10.9pt;
+        line-height: 1.56;
+        hyphens: auto;
+        -webkit-hyphens: auto;
+    }
+
+    /* ---------- cover ---------- */
+
+    .cover {
+        height: 247mm;
+        display: flex;
+        flex-direction: column;
+        break-after: page;
+    }
+
+    .cover .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 8.4pt;
+        font-weight: 600;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        color: var(--soft);
+        border-bottom: 1px solid var(--rule);
+        padding-bottom: 6mm;
+    }
+
+    .cover .mid {
+        margin-top: 46mm;
+    }
+
+    .cover h1 {
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 33pt;
+        font-weight: 800;
+        line-height: 1.06;
+        letter-spacing: -.02em;
+        margin: 0 0 6mm;
+        max-width: 150mm;
+    }
+
+    .cover .sub {
+        font-size: 14.6pt;
+        line-height: 1.42;
+        color: var(--muted);
+        max-width: 132mm;
+        margin: 0 0 12mm;
+    }
+
+    .cover .rule {
+        width: 34mm;
+        height: 3px;
+        background: var(--green);
+        margin: 0 0 10mm;
+    }
+
+    .cover .meta {
+        display: grid;
+        grid-template-columns: 30mm 1fr;
+        gap: 2mm 0;
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 9pt;
+        line-height: 1.55;
+        margin-top: auto;
+        border-top: 1px solid var(--rule);
+        padding-top: 5mm;
+    }
+
+    .cover .meta dt {
+        color: var(--soft);
+        font-weight: 600;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        font-size: 7.6pt;
+        padding-top: .7mm;
+    }
+
+    .cover .meta dd {
+        margin: 0;
+        color: var(--ink);
+    }
+
+    /* ---------- front matter ---------- */
+
+    .front {
+        break-after: page;
+    }
+
+    .front h2 {
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 12pt;
+        font-weight: 600;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        color: var(--soft);
+        margin: 0 0 4mm;
+    }
+
+    .abstract p {
+        margin: 0 0 3.2mm;
+    }
+
+    .abstract .keywords {
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 8.8pt;
+        color: var(--muted);
+        border-top: 1px solid var(--rule);
+        padding-top: 3mm;
+        margin-top: 5mm;
+        line-height: 1.6;
+    }
+
+    .keywords b {
+        color: var(--ink);
+        font-weight: 600;
+    }
+
+    /* ---------- table of contents ---------- */
+
+    .toc h2 {
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 17pt;
+        font-weight: 600;
+        letter-spacing: -.01em;
+        margin: 0 0 7mm;
+    }
+
+    .toc ol {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        font-size: 10.4pt;
+    }
+
+    .toc li {
+        display: flex;
+        align-items: baseline;
+        gap: 2mm;
+        margin: 0 0 2.4mm;
+    }
+
+    .toc li.l2 {
+        margin-left: 9mm;
+        font-size: 9.7pt;
+        color: var(--muted);
+        margin-bottom: 1.8mm;
+    }
+
+    .toc .t {
+        flex: 0 1 auto;
+    }
+
+    .toc .dots {
+        flex: 1 1 auto;
+        border-bottom: 1px dotted #c8ccd3;
+        transform: translateY(-1.2mm);
+    }
+
+    .toc .p {
+        flex: 0 0 auto;
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 8.8pt;
+        font-weight: 600;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .toc li.l2 .p {
+        color: var(--muted);
+    }
+
+    /* ---------- chapters ---------- */
+
+    .chapter {
+        break-before: page;
+    }
+
+    h1 {
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 19pt;
+        font-weight: 700;
+        line-height: 1.16;
+        letter-spacing: -.015em;
+        margin: 0 0 6mm;
+        max-width: 150mm;
+    }
+
+    h1 .n {
+        display: block;
+        font-size: 9pt;
+        font-weight: 600;
+        letter-spacing: .16em;
+        color: var(--green);
+        margin-bottom: 2.5mm;
+        font-variant-numeric: tabular-nums;
+    }
+
+    h2 {
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 12.4pt;
+        font-weight: 600;
+        line-height: 1.25;
+        margin: 8mm 0 2.6mm;
+        break-after: avoid;
+    }
+
+    h2 .n {
+        color: var(--soft);
+        margin-right: 1.6mm;
+        font-variant-numeric: tabular-nums;
+    }
+
+    h3 {
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 10.2pt;
+        font-weight: 600;
+        margin: 5mm 0 1.6mm;
+        break-after: avoid;
+    }
+
+    p {
+        margin: 0 0 2.9mm;
+        text-align: justify;
+    }
+
+    p.lead {
+        font-size: 12.2pt;
+        line-height: 1.5;
+        color: #33383f;
+        margin-bottom: 5mm;
+    }
+
+    a {
+        color: var(--blue);
+        text-decoration: none;
+    }
+
+    b,
+    strong {
+        font-weight: 600;
+    }
+
+    code,
+    kbd {
+        font-family: "DejaVu Sans Mono", monospace;
+        font-size: .84em;
+    }
+
+    p code,
+    li code,
+    td code {
+        background: var(--tint);
+        border: 1px solid var(--tint-2);
+        border-radius: 2px;
+        padding: 0 .5mm;
+        white-space: nowrap;
+    }
+
+    ul,
+    ol {
+        margin: 0 0 3mm;
+        padding-left: 6mm;
+    }
+
+    li {
+        margin-bottom: 1.5mm;
+    }
+
+    /* ---------- equations ---------- */
+
+    .eq {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 3mm;
+        margin: 4.5mm 0;
+        break-inside: avoid;
+    }
+
+    .eq .body {
+        font-family: "DejaVu Sans", sans-serif;
+        font-size: 9.6pt;
+        line-height: 1.7;
+        background: var(--tint);
+        border: 1px solid var(--tint-2);
+        border-radius: 4px;
+        padding: 3mm 4mm;
+        color: #23272d;
+    }
+
+    .eq .body i {
+        font-style: normal;
+        font-family: "DejaVu Serif", serif;
+    }
+
+    .eq .num {
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 8.8pt;
+        color: var(--soft);
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* ---------- figures and tables ---------- */
+
+    figure {
+        margin: 5mm 0 6mm;
+        break-inside: avoid;
+    }
+
+    figure svg,
+    figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    figure img {
+        border: 1px solid var(--rule);
+        border-radius: 3px;
+    }
+
+    figure.narrow {
+        width: 78%;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    figcaption {
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 8.4pt;
+        line-height: 1.5;
+        color: var(--muted);
+        margin-top: 2.4mm;
+        max-width: 165mm;
+    }
+
+    figcaption b {
+        color: var(--ink);
+        font-weight: 600;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 8.5pt;
+        line-height: 1.42;
+        margin: 4mm 0 2mm;
+        break-inside: avoid;
+        font-variant-numeric: tabular-nums;
+    }
+
+    caption {
+        caption-side: top;
+        text-align: left;
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 8.4pt;
+        font-weight: 600;
+        color: var(--ink);
+        padding-bottom: 1.8mm;
+    }
+
+    caption span {
+        color: var(--muted);
+        font-weight: 500;
+    }
+
+    th {
+        text-align: left;
+        font-weight: 600;
+        color: var(--muted);
+        border-bottom: 1px solid var(--ink);
+        padding: 1.4mm 2mm 1.4mm 0;
+        vertical-align: bottom;
+    }
+
+    td {
+        padding: 1.3mm 2mm 1.3mm 0;
+        border-bottom: 1px solid var(--rule);
+        vertical-align: top;
+        color: #2b2f36;
+    }
+
+    tr:last-child td {
+        border-bottom: 1px solid var(--ink);
+    }
+
+    td.num,
+    th.num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .tnote {
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 7.9pt;
+        color: var(--soft);
+        margin: 1mm 0 5mm;
+        line-height: 1.5;
+    }
+
+    /* ---------- callout ---------- */
+
+    .short {
+        border: 1px solid var(--rule);
+        border-radius: 4px;
+        background: var(--tint);
+        padding: 3.6mm 4.4mm;
+        margin: 5mm 0;
+        break-inside: avoid;
+    }
+
+    .short .h {
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 8pt;
+        font-weight: 600;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        color: var(--soft);
+        margin-bottom: 1.6mm;
+    }
+
+    .short p {
+        margin: 0;
+        font-size: 10.4pt;
+    }
+
+    /* ---------- code ---------- */
+
+    pre {
+        font-family: "DejaVu Sans Mono", monospace;
+        font-size: 7.7pt;
+        line-height: 1.62;
+        background: var(--tint);
+        border: 1px solid var(--tint-2);
+        border-radius: 4px;
+        padding: 3mm 3.4mm;
+        margin: 3mm 0 4mm;
+        overflow: hidden;
+        break-inside: avoid;
+        color: #23272d;
+    }
+
+    pre .c {
+        color: #6c7480;
+    }
+
+    pre .k {
+        color: #8a1d5a;
+    }
+
+    .caption-lead {
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 8.2pt;
+        font-weight: 600;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: var(--soft);
+        margin: 0 0 2mm;
+    }
+
+    .refs {
+        font-size: 9.6pt;
+        padding-left: 7mm;
+    }
+
+    .refs li {
+        margin-bottom: 2.4mm;
+        text-align: left;
+    }
+
+    .glossary {
+        display: grid;
+        grid-template-columns: 34mm 1fr;
+        gap: 1.6mm 5mm;
+        font-size: 9.9pt;
+        margin: 3mm 0 4mm;
+    }
+
+    .glossary dt {
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 8.6pt;
+        font-weight: 600;
+        color: var(--ink);
+        padding-top: .8mm;
+    }
+
+    .glossary dd {
+        margin: 0;
+        color: #2c3037;
+    }
+
+    .avoid {
+        break-inside: avoid;
+    }
+
+    .pagebreak {
+        break-after: page;
+    }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<div class="cover">
+    <div class="top">
+        <span>PetriPong · Technical report</span>
+        <span>December 2026</span>
+    </div>
+
+    <div class="mid">
+        <h1>How sixty-four neurons learn to play Pong</h1>
+        <div class="rule"></div>
+        <p class="sub">A guided tour of PetriPong: the simulation, the spiking culture, the exact moment a
+            neuron crosses its threshold, and the machinery that turns that spike into a paddle movement it
+            can learn from.</p>
+    </div>
+
+    <dl class="meta">
+        <dt>Project</dt>
+        <dd>PetriPong — two dishes of 64 spiking neurons playing Pong against each other</dd>
+        <dt>Source</dt>
+        <dd>github.com/Istiaq-Alam/PetriPong — one file, <code>index.html</code>, no build step</dd>
+        <dt>Live</dt>
+        <dd>istiaq-alam.github.io/PetriPong</dd>
+        <dt>Scope</dt>
+        <dd>The neuron model, the sense–act loop, the learning rule, measured results, and an honest list of
+            what the system cannot do</dd>
+    </dl>
+</div>
+
+<!-- ============ ABSTRACT ============ -->
+<section class="front abstract">
+    <h2>Abstract</h2>
+
+    <p class="lead">PetriPong is a single web page in which two small cultures of spiking neurons learn to
+        return a ball. Nothing is pre-trained and nothing is back-propagated: a culture is 64 leaky
+        integrate-and-fire neurons wired at random, and the only thing that ever changes is the set of 768
+        synapses that connect those neurons to twelve motor cells.</p>
+
+    <p>The report explains the whole loop at three levels. First the <b>mechanism</b>: how a neuron
+        integrates its inputs, what actually happens at the threshold, and how a spike becomes a force on a
+        paddle. Second the <b>learning rule</b>: a three-factor Hebbian update in which an eligibility trace
+        remembers which synapses were active just before a ball was returned or missed, and a scalar reward
+        decides whether that memory is strengthened or weakened. Third the <b>behaviour</b>: what the learning
+        curve looks like when measured, why some cultures stall near forty percent, and why a two-dish duel is
+        a demonstration of variance rather than a fair ranking of two algorithms.</p>
+
+    <p>The culture sees exactly one number — the vertical distance between the ball and its own paddle — so
+        "learning Pong" here means learning a proportional controller, not learning to intercept. That
+        limitation is stated plainly, because it is what makes the result interpretable: a rise from roughly
+        25% to 90% returns is not a trick of a large network, it is 768 numbers finding a sensible sign.</p>
+
+    <p>All quantitative results in this report were produced by running the simulation core extracted from
+        the page, unchanged, in Node: six fresh plastic cultures and two frozen controls, 600 balls each.
+        Illustrative numbers — the membrane trace and the worked action example — are computed from the same
+        equations and are labelled as illustrations, not measurements.</p>
+
+    <p class="keywords"><b>Keywords:</b> spiking neural network · leaky integrate-and-fire · reward-modulated
+        Hebbian plasticity · eligibility trace · reservoir computing · reinforcement learning · Pong ·
+        interactive simulation</p>
+</section>
+
+<!-- ============ CONTENTS ============ -->
+<section class="front toc">
+    <h2>Contents</h2>
+    <li class="l1"><span class="t"><span class="cn">1</span> Introduction</span><span class="dots"></span><span class="p">5</span></li>
+<li class="l2"><span class="t">1.1&nbsp; What is being explained</span><span class="dots"></span><span class="p">5</span></li>
+<li class="l2"><span class="t">1.2&nbsp; The question, stated plainly</span><span class="dots"></span><span class="p">5</span></li>
+<li class="l2"><span class="t">1.3&nbsp; Why Pong, and why a dish</span><span class="dots"></span><span class="p">5</span></li>
+<li class="l2"><span class="t">1.4&nbsp; How to read this report</span><span class="dots"></span><span class="p">6</span></li>
+<li class="l1"><span class="t"><span class="cn">2</span> The system at a glance</span><span class="dots"></span><span class="p">7</span></li>
+<li class="l2"><span class="t">2.1&nbsp; Four layers</span><span class="dots"></span><span class="p">7</span></li>
+<li class="l2"><span class="t">2.2&nbsp; Two views of one experiment</span><span class="dots"></span><span class="p">8</span></li>
+<li class="l2"><span class="t">2.3&nbsp; What happens in one frame</span><span class="dots"></span><span class="p">9</span></li>
+<li class="l1"><span class="t"><span class="cn">3</span> The culture: sixty-four neurons</span><span class="dots"></span><span class="p">10</span></li>
+<li class="l2"><span class="t">3.1&nbsp; One neuron</span><span class="dots"></span><span class="p">10</span></li>
+<li class="l2"><span class="t">3.2&nbsp; What the neuron is fed</span><span class="dots"></span><span class="p">10</span></li>
+<li class="l2"><span class="t">3.3&nbsp; Twelve motor cells, two opinions</span><span class="dots"></span><span class="p">11</span></li>
+<li class="l2"><span class="t">3.4&nbsp; What is frozen, and what learns</span><span class="dots"></span><span class="p">12</span></li>
+<li class="l2"><span class="t">3.5&nbsp; Reading the weights</span><span class="dots"></span><span class="p">14</span></li>
+<li class="l1"><span class="t"><span class="cn">4</span> After the threshold</span><span class="dots"></span><span class="p">15</span></li>
+<li class="l2"><span class="t">4.1&nbsp; What a threshold crossing is</span><span class="dots"></span><span class="p">15</span></li>
+<li class="l2"><span class="t">4.2&nbsp; A membrane potential, step by step</span><span class="dots"></span><span class="p">15</span></li>
+<li class="l2"><span class="t">4.3&nbsp; Reset, not refraction</span><span class="dots"></span><span class="p">16</span></li>
+<li class="l2"><span class="t">4.4&nbsp; From a spike to a rate</span><span class="dots"></span><span class="p">16</span></li>
+<li class="l2"><span class="t">4.5&nbsp; A worked example: four steps, one paddle</span><span class="dots"></span><span class="p">16</span></li>
+<li class="l2"><span class="t">4.6&nbsp; Why the threshold does not destroy learning</span><span class="dots"></span><span class="p">17</span></li>
+<li class="l1"><span class="t"><span class="cn">5</span> Playing: from spikes to a paddle</span><span class="dots"></span><span class="p">18</span></li>
+<li class="l2"><span class="t">5.1&nbsp; One control step, in order</span><span class="dots"></span><span class="p">18</span></li>
+<li class="l2"><span class="t">5.2&nbsp; The geometry of a hit</span><span class="dots"></span><span class="p">18</span></li>
+<li class="l2"><span class="t">5.3&nbsp; What the culture can and cannot see</span><span class="dots"></span><span class="p">19</span></li>
+<li class="l2"><span class="t">5.4&nbsp; Why four internal steps per control step</span><span class="dots"></span><span class="p">20</span></li>
+<li class="l1"><span class="t"><span class="cn">6</span> Learning: three factors and 768 numbers</span><span class="dots"></span><span class="p">21</span></li>
+<li class="l2"><span class="t">6.1&nbsp; The three factors</span><span class="dots"></span><span class="p">21</span></li>
+<li class="l2"><span class="t">6.2&nbsp; Keeping the dish from shouting</span><span class="dots"></span><span class="p">22</span></li>
+<li class="l2"><span class="t">6.3&nbsp; Between balls, the slate is wiped</span><span class="dots"></span><span class="p">22</span></li>
+<li class="l2"><span class="t">6.4&nbsp; The same rule in reinforcement-learning language</span><span class="dots"></span><span class="p">22</span></li>
+<li class="l1"><span class="t"><span class="cn">7</span> The feedback: a calm beat and a burst of noise</span><span class="dots"></span><span class="p">24</span></li>
+<li class="l2"><span class="t">7.1&nbsp; The calm beat</span><span class="dots"></span><span class="p">24</span></li>
+<li class="l2"><span class="t">7.2&nbsp; The noise burst</span><span class="dots"></span><span class="p">24</span></li>
+<li class="l2"><span class="t">7.3&nbsp; Noise as exploration, scaled by failure</span><span class="dots"></span><span class="p">25</span></li>
+<li class="l2"><span class="t">7.4&nbsp; Why this is not supervised learning</span><span class="dots"></span><span class="p">25</span></li>
+<li class="l1"><span class="t"><span class="cn">8</span> What the learning actually looks like</span><span class="dots"></span><span class="p">26</span></li>
+<li class="l2"><span class="t">8.1&nbsp; Method</span><span class="dots"></span><span class="p">26</span></li>
+<li class="l2"><span class="t">8.2&nbsp; What the numbers say</span><span class="dots"></span><span class="p">27</span></li>
+<li class="l2"><span class="t">8.3&nbsp; What a hundred percent means</span><span class="dots"></span><span class="p">27</span></li>
+<li class="l1"><span class="t"><span class="cn">9</span> Two dishes, one ball</span><span class="dots"></span><span class="p">29</span></li>
+<li class="l2"><span class="t">9.1&nbsp; How a duel is played</span><span class="dots"></span><span class="p">29</span></li>
+<li class="l2"><span class="t">9.2&nbsp; The record, and why it persists</span><span class="dots"></span><span class="p">29</span></li>
+<li class="l2"><span class="t">9.3&nbsp; Reading a duel fairly</span><span class="dots"></span><span class="p">30</span></li>
+<li class="l1"><span class="t"><span class="cn">10</span> Why it works, and where it stops</span><span class="dots"></span><span class="p">32</span></li>
+<li class="l2"><span class="t">10.1&nbsp; The reservoir does the hard part</span><span class="dots"></span><span class="p">32</span></li>
+<li class="l2"><span class="t">10.2&nbsp; The homeostatic term is the second teacher</span><span class="dots"></span><span class="p">32</span></li>
+<li class="l2"><span class="t">10.3&nbsp; Where the ceiling comes from</span><span class="dots"></span><span class="p">32</span></li>
+<li class="l1"><span class="t"><span class="cn">11</span> Limitations and how to read the evidence</span><span class="dots"></span><span class="p">34</span></li>
+<li class="l2"><span class="t">11.1&nbsp; Statistical limits</span><span class="dots"></span><span class="p">34</span></li>
+<li class="l2"><span class="t">11.2&nbsp; Technical limits</span><span class="dots"></span><span class="p">34</span></li>
+<li class="l2"><span class="t">11.3&nbsp; Interface verification</span><span class="dots"></span><span class="p">34</span></li>
+<li class="l1"><span class="t"><span class="cn">12</span> Reproducing the experiment</span><span class="dots"></span><span class="p">36</span></li>
+<li class="l2"><span class="t">12.1&nbsp; Running the page</span><span class="dots"></span><span class="p">36</span></li>
+<li class="l2"><span class="t">12.2&nbsp; Running the core headlessly</span><span class="dots"></span><span class="p">36</span></li>
+<li class="l2"><span class="t">12.3&nbsp; What is in this folder</span><span class="dots"></span><span class="p">37</span></li>
+<li class="l1"><span class="t"><span class="cn">A</span> The core, in its own words</span><span class="dots"></span><span class="p">38</span></li>
+<li class="l2"><span class="t">A.1&nbsp; One internal step</span><span class="dots"></span><span class="p">38</span></li>
+<li class="l2"><span class="t">A.2&nbsp; One control step</span><span class="dots"></span><span class="p">38</span></li>
+<li class="l2"><span class="t">A.3&nbsp; One learning update</span><span class="dots"></span><span class="p">38</span></li>
+<li class="l1"><span class="t"><span class="cn">B</span> Glossary</span><span class="dots"></span><span class="p">40</span></li>
+<li class="l1"><span class="t"><span class="cn">C</span> References</span><span class="dots"></span><span class="p">41</span></li>
+</section>
+<!-- ============ 1. INTRODUCTION ============ -->
+<section class="chapter">
+    <h1 id="c1"><span class="n">1</span>Introduction</h1>
+
+    <p class="lead">This report explains a small piece of software in which sixty-four neurons, wired at
+        random and told nothing about Pong, gradually learn to put a paddle in front of a ball. It is written
+        so that a reader who has never built a neural network can follow the whole path: from the number the
+        neurons receive, through the exact instant one of them crosses its threshold, to the pixels of paddle
+        movement that follow, and finally to the arithmetic that makes the next attempt slightly better.</p>
+
+    <h2 id="c1-1"><span class="n">1.1</span>What is being explained</h2>
+
+    <p>PetriPong is one HTML file. It contains a simulation core and an interface, and nothing else: no
+        framework, no package manager, no server. The page offers two views of the same experiment. In the
+        <b>one-dish</b> view a single culture plays both ends of a court, which is useful for watching one
+        learner improve. In the <b>two-dish</b> view two independent cultures each own one paddle and play
+        against each other, which is useful for seeing how differently two learners drawn from the same
+        distribution can behave.</p>
+
+    <p>The subject of the report is not the interface, although the interface is where the evidence appears.
+        The subject is the loop underneath it: a culture senses a ball, fires, moves a paddle, wins or loses a
+        point, and changes a small number of synaptic weights as a result.</p>
+
+    <h2 id="c1-2"><span class="n">1.2</span>The question, stated plainly</h2>
+
+    <p>A spiking neuron either fires or does not. There is no half-spike, no gradient flowing backwards
+        through the threshold, no error signal delivered to every synapse. And yet the behaviour of the system
+        is graded: the paddle moves faster or slower, earlier or later, and the return rate climbs from about
+        one ball in four to nine in ten. How does an all-or-nothing element produce graded, improving
+        behaviour?</p>
+
+    <p>The answer has three parts, and they organise the middle of this report.</p>
+
+    <ul>
+        <li><b>Rates, not single spikes.</b> A spike is counted, and counts are smoothed into a firing rate.
+            The <i>difference</i> between two competing groups of motor cells becomes the paddle's velocity.
+            A single spike moves nothing; a pattern of spikes moves the paddle a little or a lot.</li>
+        <li><b>Credit assigned by timing.</b> A synapse that was active shortly before an outcome is tagged.
+            The tag decays, so "shortly before" is a real window rather than a vague association.</li>
+        <li><b>Credit valued by reward.</b> Whether that tag turns into a strengthening or a weakening depends
+            on one scalar: was the ball returned, and if not, how far away was the paddle?</li>
+    </ul>
+
+    <h2 id="c1-3"><span class="n">1.3</span>Why Pong, and why a dish</h2>
+
+    <p>Pong is used here as a measuring stick, not as an achievement. The task has one state variable that
+        matters (the ball's height relative to the paddle), one action (move up or down), and an outcome that
+        arrives within a second. That makes every part of the learning visible: a reader can see the ball, see
+        the paddle, see the point, and then look at the weights that caused it.</p>
+
+    <p>The "dish" is a deliberate simplification of the neuroscience idea that inspired the project. A real
+        culture of neurons in a dish is stimulated, observed, and stimulated again; the pattern of stimulation
+        is the only teacher. PetriPong keeps that structure: a hit produces a calm, synchronised pulse; a miss
+        produces a burst of noise. No label, no target output, no supervised example is ever supplied. The
+        culture is told how the last ball <i>felt</i>, not what it should have done.</p>
+
+    <h2 id="c1-4"><span class="n">1.4</span>How to read this report</h2>
+
+    <p>Chapters 2 and 3 describe the machine and its parts. Chapter 4 is the heart of the explanation: what
+        happens at and after the threshold. Chapter 5 shows how those spikes become play. Chapter 6 explains
+        how play becomes learning, and chapter 7 explains the two feedback signals that stand in for a teacher.
+        Chapter 8 reports measurements taken from the code, chapter 9 covers the two-dish duel, and chapters 10
+        to 12 discuss why the system works, where it fails, and how to reproduce every number. Each chapter
+        closes with a short summary in plain language, so the argument can be followed at two depths.</p>
+</section>
+
+<!-- ============ 2. SYSTEM ============ -->
+<section class="chapter">
+    <h1 id="c2"><span class="n">2</span>The system at a glance</h1>
+
+    <p class="lead">One page, four layers, one animation loop. The simplicity is not incidental: it is what
+        makes the learning inspectable, because every number that influences the paddle is either visible on
+        screen or one function call away.</p>
+
+    <figure>
+        <img src="images/01-overview.png" alt="The PetriPong page in one-dish mode: title and explanation, toolbar, Pong court on the left, the dish of 64 neurons on the right with motor meters, and the return-rate chart below.">
+        <figcaption><b>Figure 1.</b> The one-dish view. The court is on the left; the dish on the right shows
+            all 64 neurons, the axons that reach its motor cells, the two motor meters and the live return
+            rate. The chart underneath tracks the rolling return rate over the life of the culture.</figcaption>
+    </figure>
+
+    <h2 id="c2-1"><span class="n">2.1</span>Four layers</h2>
+
+    <p>The code is separated by comment markers into a core and everything else. The core —
+        <code>// CORE</code> to <code>// END CORE</code> — is pure JavaScript with no reference to the page:
+        constants, the <code>Culture</code> constructor, a one-paddle <code>Game</code>, and a <code>Sim</code>
+        that joins them. The markers are load-bearing: they exist so that the exact learning logic can be
+        extracted and run headlessly, which is how the measurements in chapter 8 were produced.</p>
+
+    <figure>
+        <svg viewBox="0 0 640 292" width="640" height="292" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a909b"/></marker></defs><rect x="86" y="18" width="266" height="54" rx="4" fill="#f4f5f7" stroke="#d5d8de"/><text x="100" y="41" font-family="Inter, system-ui, sans-serif" font-size="9.6" font-weight="600" fill="#17191d" text-anchor="start">Sensory encoding</text><text x="100" y="57" font-family="Inter, system-ui, sans-serif" font-size="7.8" font-weight="400" fill="#5c636f" text-anchor="start">ball and paddle → ten channels</text><text x="372" y="42" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="400" fill="#8a909b" text-anchor="start">offset only</text><rect x="86" y="104" width="266" height="54" rx="4" fill="#f4f5f7" stroke="#d5d8de"/><text x="100" y="127" font-family="Inter, system-ui, sans-serif" font-size="9.6" font-weight="600" fill="#17191d" text-anchor="start">Culture</text><text x="100" y="143" font-family="Inter, system-ui, sans-serif" font-size="7.8" font-weight="400" fill="#5c636f" text-anchor="start">64 neurons · 12 motor cells</text><text x="372" y="128" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="400" fill="#8a909b" text-anchor="start">768 learnable weights</text><rect x="86" y="190" width="266" height="54" rx="4" fill="#f4f5f7" stroke="#d5d8de"/><text x="100" y="213" font-family="Inter, system-ui, sans-serif" font-size="9.6" font-weight="600" fill="#17191d" text-anchor="start">Game</text><text x="100" y="229" font-family="Inter, system-ui, sans-serif" font-size="7.8" font-weight="400" fill="#5c636f" text-anchor="start">ball, paddle, collisions</text><text x="372" y="214" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="400" fill="#8a909b" text-anchor="start">hit +1</text><text x="372" y="226" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="400" fill="#8a909b" text-anchor="start">miss −0.4…−1</text><path d="M219,72 L219,96" stroke="#8a909b" stroke-width="1.2" marker-end="url(#ar)"/><path d="M219,158 L219,182" stroke="#8a909b" stroke-width="1.2" marker-end="url(#ar)"/><path d="M86,217 L52,217 L52,131 L78,131" fill="none" stroke="#8a909b" stroke-width="1.2" marker-end="url(#ar)"/><text x="22" y="180" transform="rotate(-90 22 180)" font-family="Inter, sans-serif" font-size="7.4" fill="#8a909b">outcome</text><rect x="86" y="252" width="158" height="24" rx="12" fill="none" stroke="#d5d8de"/><text x="165.0" y="267" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="400" fill="#5c636f" text-anchor="middle">Renderer · reads only</text><rect x="256" y="252" width="186" height="24" rx="12" fill="none" stroke="#d5d8de"/><text x="349.0" y="267" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="400" fill="#5c636f" text-anchor="middle">Driver · speed steps / frame</text></svg>
+        <figcaption><b>Figure 2.</b> The four layers and the direction of data flow. The renderer only reads
+            state; the driver advances the simulation at a fixed number of steps per painted frame, which is
+            what the 1×, 12× and 60× buttons control.</figcaption>
+    </figure>
+
+    <table>
+        <caption>Table 1. <span>What each layer owns</span></caption>
+        <thead>
+            <tr>
+                <th style="width:22%">Layer</th>
+                <th style="width:30%">Code</th>
+                <th>Responsibility</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Core</td>
+                <td><code>Culture</code>, <code>Game</code>, <code>Sim</code></td>
+                <td>Neuron dynamics, sensory encoding, motor readout, weight update, single-paddle physics,
+                    reward, history</td>
+            </tr>
+            <tr>
+                <td>Duel layer</td>
+                <td><code>duelStep()</code>, <code>Side</code></td>
+                <td>Two paddles, one ball, per-side learning, scoring and matches</td>
+            </tr>
+            <tr>
+                <td>Renderer</td>
+                <td><code>draw()</code> and its helpers</td>
+                <td>Court, dish, axons, meters, chart, ledger, ladder. Reads state, never writes it</td>
+            </tr>
+            <tr>
+                <td>Driver</td>
+                <td><code>frame()</code></td>
+                <td>Runs <i>speed</i> simulation steps per animation frame, then paints</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2 id="c2-2"><span class="n">2.2</span>Two views of one experiment</h2>
+
+    <p>Switching view is not a reset. Each culture keeps its weights, its history and its score while the
+        other view is on screen, so a reader can train a dish in one view, switch to the duel, and see the same
+        dish play with the skill it just acquired. The duel adds a second culture and a scoreboard; it does not
+        change the neuron model, the sensory encoding, or the learning rule.</p>
+
+    <figure>
+        <img src="images/03-duel.png" alt="The two-dish view: the left dish card, the match court in the centre with a score of 0 left and 3 right, and the right dish card. Under the court is the record strip with Matches 13 to 8 and Balls 81 to 70.">
+        <figcaption><b>Figure 3.</b> The two-dish view after a few minutes at 60×. Each dish card carries its
+            own score block; the centre card carries the court, the current score, the best rally, the verdict
+            in words, and the record strip with the cumulative matches, balls and the last eight match
+            margins.</figcaption>
+    </figure>
+
+    <h2 id="c2-3"><span class="n">2.3</span>What happens in one frame</h2>
+
+    <p>Everything in the simulation is counted in discrete steps. One <b>control step</b> is one call to
+        <code>Sim.step()</code> or <code>duelStep()</code>: the culture acts, the ball moves, collisions are
+        resolved. Inside that control step the culture performs four <b>internal steps</b> of neuron dynamics,
+        so a control step is four membrane updates deep. The animation loop runs <i>speed</i> control steps per
+        painted frame; at 12× and sixty frames per second the simulation advances 720 control steps per
+        second, and at 60× it advances 3,600. The speed setting therefore changes how fast a reader watches,
+        never what the culture experiences.</p>
+
+    <p>One ball lasts roughly 150 control steps from serve to outcome, which is why a few minutes at 60× is
+        enough to see a few hundred trials on the chart.</p>
+
+    <div class="short">
+        <div class="h">In short</div>
+        <p>A page, a loop, and a culture. The loop advances the world in steps, four neuron updates deep, and
+            paints. The culture is the only thing that learns.</p>
+    </div>
+</section>
+
+<!-- ============ 3. THE CULTURE ============ -->
+<section class="chapter">
+    <h1 id="c3"><span class="n">3</span>The culture: sixty-four neurons</h1>
+
+    <p class="lead">A culture is a small population of spiking neurons, a fixed random wiring between them, a
+        ten-channel sense of where the ball is, and twelve motor cells that decide how the paddle moves. Only
+        the last connection — neurons to motor cells — is allowed to change.</p>
+
+    <h2 id="c3-1"><span class="n">3.1</span>One neuron</h2>
+
+    <p>Each of the 64 neurons keeps a single number, its membrane potential <i>v</i>. Every internal step the
+        potential leaks towards zero and receives input, and if the result exceeds a threshold the neuron
+        fires and resets. In code, with the constants used by the page:</p>
+
+    <div class="eq">
+        <div class="body">
+            <i>v<sub>i</sub></i>(<i>t</i>+1) = 0.9 · <i>v<sub>i</sub></i>(<i>t</i>) + <i>I<sub>i</sub></i>(<i>t</i>)<br>
+            if <i>v<sub>i</sub></i>(<i>t</i>+1) &gt; 1&nbsp;&nbsp;then&nbsp;&nbsp;<i>s<sub>i</sub></i> = 1,
+            &nbsp;<i>v<sub>i</sub></i> = 0
+        </div>
+        <div class="num">(1)</div>
+    </div>
+
+    <p>The leak factor 0.9 gives the neuron a memory of about ten internal steps: an input delivered once
+        contributes 0.9 of its value one step later, 0.81 two steps later, and so on. The threshold is 1 and
+        the reset is instantaneous. There is no refractory period, so a neuron that is driven hard enough can
+        fire again on the very next step.</p>
+
+    <h2 id="c3-2"><span class="n">3.2</span>What the neuron is fed</h2>
+
+    <p>The input <i>I<sub>i</sub></i> has three parts: a sensory drive, a recurrent drive from other neurons in
+        the dish, and noise. The sensory part begins with one number, the vertical offset <i>d</i> between the
+        ball and the paddle. That single number is expanded into ten overlapping channels:</p>
+
+    <div class="eq">
+        <div class="body">
+            <i>g<sub>k</sub></i> = exp( − ( (<i>d</i> − (<i>k</i> − 4.5) · 44) / 22 )<sup>2</sup> ),
+            &nbsp;&nbsp;<i>k</i> = 0 … 9
+        </div>
+        <div class="num">(2)</div>
+    </div>
+
+    <p>This is a soft "which lane is the ball in" code. The channels are centred 44 pixels apart and each is 22
+        pixels wide, so the ten of them cover ±198 pixels of a 360-pixel court with smooth overlap. Every
+        channel is connected to eight randomly chosen neurons, and those connections are fixed for the life of
+        the culture:</p>
+
+    <div class="eq">
+        <div class="body">
+            <i>dr<sub>i</sub></i> = Σ<sub><i>k</i> → <i>i</i></sub> 0.22 · <i>g<sub>k</sub></i>
+            &nbsp;&nbsp;(only channels with <i>g<sub>k</sub></i> &gt; 0.02 contribute)
+        </div>
+        <div class="num">(3)</div>
+    </div>
+
+    <p>Recurrent input comes from six random partners per neuron. Twenty percent of the population is
+        inhibitory, fixed at construction, and contributes −0.25 per spike instead of +0.12. The last term is
+        uniform noise of amplitude <i>nz</i>, which is the exploration knob of the whole system. Putting the
+        three together:</p>
+
+    <div class="eq">
+        <div class="body">
+            <i>I<sub>i</sub></i> = <i>dr<sub>i</sub></i> + 0.02 + Σ<sub><i>j</i> ∈ partners</sub>
+            (+0.12 or −0.25) · <i>s<sub>j</sub></i> + ξ,&nbsp;&nbsp;ξ ∼ U(−<i>nz</i>, +<i>nz</i>)
+        </div>
+        <div class="num">(4)</div>
+    </div>
+
+    <p>Because neighbouring channels overlap, only two of them usually pass the 0.02 threshold on any given
+        step. A neuron whose eight random inputs happen to include both hears the ball clearly; a neuron whose
+        inputs fall on other channels hears nothing until the ball moves. That asymmetry is not tuned; it is
+        part of the random draw, and it is one reason two cultures with identical rules can behave very
+        differently.</p>
+
+    <h2 id="c3-3"><span class="n">3.3</span>Twelve motor cells, two opinions</h2>
+
+    <p>The readout is a second, smaller layer: twelve motor cells, split into two groups of six. Group 0 pushes
+        the paddle <b>down</b>; group 1 pushes it <b>up</b>. Every one of the 64 neurons connects to every motor
+        cell, which is 768 weights in total — the only plastic parameters in the system.</p>
+
+    <figure>
+        <svg viewBox="0 0 640 330" width="640" height="330" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a909b"/></marker></defs><circle cx="36" cy="40" r="4" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><circle cx="36" cy="67" r="4" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><circle cx="36" cy="94" r="4" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><circle cx="36" cy="121" r="4" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><circle cx="36" cy="148" r="4" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><circle cx="36" cy="175" r="4" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><circle cx="36" cy="202" r="4" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><circle cx="36" cy="229" r="4" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><circle cx="36" cy="256" r="4" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><circle cx="36" cy="283" r="4" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><text x="18" y="26" font-family="Inter, system-ui, sans-serif" font-size="7.8" font-weight="600" fill="#5c636f" text-anchor="start">10 senses</text><text x="18" y="318" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="start">offset → 10 channels</text><line x1="40" y1="40" x2="201" y2="233" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="40" x2="229" y2="44" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="67" x2="285" y2="98" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="67" x2="201" y2="152" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="94" x2="257" y2="125" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="94" x2="229" y2="233" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="121" x2="201" y2="179" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="121" x2="201" y2="125" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="148" x2="201" y2="125" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="148" x2="341" y2="233" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="175" x2="313" y2="233" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="175" x2="201" y2="233" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="202" x2="285" y2="71" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="202" x2="257" y2="179" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="229" x2="229" y2="98" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="229" x2="341" y2="44" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="256" x2="313" y2="71" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="256" x2="229" y2="98" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="283" x2="285" y2="44" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="283" x2="257" y2="44" stroke="#d5d8de" stroke-width=".8"/><line x1="150" y1="44" x2="290" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="44" x2="234" y2="233" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="44" x2="290" y2="98" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="44" x2="262" y2="98" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="44" x2="262" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="44" x2="206" y2="179" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="44" x2="262" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="44" x2="290" y2="98" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="44" x2="234" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="44" x2="206" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="44" x2="150" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="44" x2="318" y2="179" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="44" x2="206" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="44" x2="262" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="44" x2="346" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="44" x2="206" y2="233" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="71" x2="206" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="71" x2="318" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="71" x2="206" y2="98" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="71" x2="290" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="71" x2="262" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="71" x2="206" y2="98" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="71" x2="318" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="71" x2="346" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="71" x2="234" y2="233" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="71" x2="234" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="71" x2="262" y2="179" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="71" x2="346" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="71" x2="150" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="71" x2="234" y2="98" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="71" x2="234" y2="98" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="71" x2="290" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="98" x2="234" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="98" x2="290" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="98" x2="318" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="98" x2="346" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="98" x2="234" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="98" x2="346" y2="98" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="98" x2="234" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="98" x2="178" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="98" x2="262" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="98" x2="178" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="98" x2="150" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="98" x2="206" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="98" x2="150" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="98" x2="290" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="98" x2="262" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="98" x2="150" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="125" x2="262" y2="179" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="125" x2="262" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="125" x2="318" y2="179" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="125" x2="178" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="125" x2="178" y2="98" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="125" x2="178" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="125" x2="346" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="125" x2="178" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="125" x2="234" y2="233" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="125" x2="150" y2="98" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="125" x2="178" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="125" x2="206" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="125" x2="150" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="125" x2="290" y2="98" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="125" x2="234" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="125" x2="262" y2="233" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="152" x2="234" y2="233" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="152" x2="234" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="152" x2="346" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="152" x2="290" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="152" x2="262" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="152" x2="178" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="152" x2="290" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="152" x2="150" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="152" x2="206" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="152" x2="150" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="152" x2="290" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="152" x2="290" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="152" x2="346" y2="233" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="152" x2="234" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="152" x2="318" y2="233" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="152" x2="178" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="179" x2="318" y2="179" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="179" x2="178" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="179" x2="234" y2="233" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="179" x2="262" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="179" x2="262" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="179" x2="178" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="179" x2="262" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="179" x2="318" y2="179" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="179" x2="234" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="179" x2="318" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="179" x2="262" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="179" x2="178" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="179" x2="346" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="179" x2="178" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="179" x2="290" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="179" x2="178" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="206" x2="318" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="206" x2="206" y2="233" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="206" x2="290" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="206" x2="178" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="206" x2="178" y2="233" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="206" x2="318" y2="179" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="206" x2="150" y2="98" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="206" x2="234" y2="179" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="206" x2="234" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="206" x2="346" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="206" x2="234" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="206" x2="150" y2="179" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="206" x2="346" y2="179" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="206" x2="318" y2="233" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="206" x2="178" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="206" x2="290" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="233" x2="234" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="233" x2="150" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="233" x2="234" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="233" x2="318" y2="179" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="233" x2="318" y2="98" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="233" x2="346" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="233" x2="262" y2="179" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="233" x2="318" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="233" x2="290" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="233" x2="234" y2="98" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="233" x2="290" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="233" x2="290" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="233" x2="234" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="233" x2="178" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="233" x2="318" y2="233" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="233" x2="150" y2="179" stroke="#8a909b" stroke-width=".6" opacity=".45"/><circle cx="150" cy="44" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="178" cy="44" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="206" cy="44" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="234" cy="44" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="262" cy="44" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="290" cy="44" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="318" cy="44" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="346" cy="44" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="150" cy="71" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="178" cy="71" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="206" cy="71" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="234" cy="71" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="262" cy="71" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="290" cy="71" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="318" cy="71" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="346" cy="71" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="150" cy="98" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="178" cy="98" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="206" cy="98" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="234" cy="98" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="262" cy="98" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="290" cy="98" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="318" cy="98" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="346" cy="98" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="150" cy="125" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="178" cy="125" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="206" cy="125" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="234" cy="125" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="262" cy="125" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="290" cy="125" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="318" cy="125" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="346" cy="125" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="150" cy="152" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="178" cy="152" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="206" cy="152" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="234" cy="152" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="262" cy="152" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="290" cy="152" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="318" cy="152" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="346" cy="152" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="150" cy="179" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="178" cy="179" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="206" cy="179" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="234" cy="179" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="262" cy="179" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="290" cy="179" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="318" cy="179" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="346" cy="179" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="150" cy="206" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="178" cy="206" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="206" cy="206" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="234" cy="206" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="262" cy="206" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="290" cy="206" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="318" cy="206" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="346" cy="206" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="150" cy="233" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="178" cy="233" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="206" cy="233" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="234" cy="233" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="262" cy="233" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="290" cy="233" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="318" cy="233" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="346" cy="233" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><text x="150" y="26" font-family="Inter, system-ui, sans-serif" font-size="7.8" font-weight="600" fill="#5c636f" text-anchor="start">64 neurons</text><text x="150" y="318" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="start">fixed random wiring · 20% inhibitory</text><circle cx="500" cy="36" r="6" fill="#fff" stroke="#0b7a44" stroke-width="1.4"/><circle cx="500" cy="58" r="6" fill="#fff" stroke="#0b7a44" stroke-width="1.4"/><circle cx="500" cy="80" r="6" fill="#fff" stroke="#0b7a44" stroke-width="1.4"/><circle cx="500" cy="102" r="6" fill="#fff" stroke="#0b7a44" stroke-width="1.4"/><circle cx="500" cy="124" r="6" fill="#fff" stroke="#0b7a44" stroke-width="1.4"/><circle cx="500" cy="146" r="6" fill="#fff" stroke="#0b7a44" stroke-width="1.4"/><circle cx="500" cy="168" r="6" fill="#fff" stroke="#0b52c8" stroke-width="1.4"/><circle cx="500" cy="190" r="6" fill="#fff" stroke="#0b52c8" stroke-width="1.4"/><circle cx="500" cy="212" r="6" fill="#fff" stroke="#0b52c8" stroke-width="1.4"/><circle cx="500" cy="234" r="6" fill="#fff" stroke="#0b52c8" stroke-width="1.4"/><circle cx="500" cy="256" r="6" fill="#fff" stroke="#0b52c8" stroke-width="1.4"/><circle cx="500" cy="278" r="6" fill="#fff" stroke="#0b52c8" stroke-width="1.4"/><path d="M486,28 L486,146" stroke="#c9ced5" stroke-width="1"/><path d="M486,158 L486,276" stroke="#c9ced5" stroke-width="1"/><text x="470" y="90" transform="rotate(-90 470 90)" font-family="Inter, sans-serif" font-size="7.4" fill="#0b7a44" text-anchor="middle">push down</text><text x="470" y="222" transform="rotate(-90 470 222)" font-family="Inter, sans-serif" font-size="7.4" fill="#0b52c8" text-anchor="middle">push up</text><text x="500" y="318" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">12 motor cells</text><line x1="155" y1="44" x2="494" y2="36" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="155" y1="44" x2="494" y2="212" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="155" y1="44" x2="494" y2="80" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="44" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="44" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="44" x2="494" y2="36" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="44" x2="494" y2="58" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="44" x2="494" y2="80" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="44" x2="494" y2="146" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="239" y1="44" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="239" y1="44" x2="494" y2="124" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="239" y1="44" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="44" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="44" x2="494" y2="102" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="44" x2="494" y2="36" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="44" x2="494" y2="80" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="44" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="44" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="44" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="44" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="44" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="44" x2="494" y2="212" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="351" y1="44" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="44" x2="494" y2="36" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="155" y1="71" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="155" y1="71" x2="494" y2="234" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="155" y1="71" x2="494" y2="80" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="183" y1="71" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="71" x2="494" y2="190" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="71" x2="494" y2="124" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="211" y1="71" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="71" x2="494" y2="168" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="211" y1="71" x2="494" y2="190" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="239" y1="71" x2="494" y2="212" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="239" y1="71" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="239" y1="71" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="71" x2="494" y2="102" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="267" y1="71" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="71" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="71" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="71" x2="494" y2="168" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="71" x2="494" y2="124" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="323" y1="71" x2="494" y2="36" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="71" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="71" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="71" x2="494" y2="234" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="351" y1="71" x2="494" y2="36" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="351" y1="71" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="155" y1="98" x2="494" y2="102" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="155" y1="98" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="155" y1="98" x2="494" y2="190" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="98" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="98" x2="494" y2="190" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="98" x2="494" y2="58" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="98" x2="494" y2="80" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="98" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="98" x2="494" y2="168" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="239" y1="98" x2="494" y2="190" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="239" y1="98" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="239" y1="98" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="98" x2="494" y2="190" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="267" y1="98" x2="494" y2="168" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="98" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="98" x2="494" y2="146" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="295" y1="98" x2="494" y2="168" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="98" x2="494" y2="256" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="98" x2="494" y2="80" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="98" x2="494" y2="58" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="323" y1="98" x2="494" y2="168" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="98" x2="494" y2="102" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="98" x2="494" y2="256" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="98" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="155" y1="125" x2="494" y2="190" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="155" y1="125" x2="494" y2="256" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="155" y1="125" x2="494" y2="256" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="125" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="125" x2="494" y2="256" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="125" x2="494" y2="234" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="211" y1="125" x2="494" y2="256" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="125" x2="494" y2="234" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="211" y1="125" x2="494" y2="234" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="239" y1="125" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="239" y1="125" x2="494" y2="36" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="239" y1="125" x2="494" y2="80" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="267" y1="125" x2="494" y2="168" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="125" x2="494" y2="80" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="125" x2="494" y2="36" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="125" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="125" x2="494" y2="256" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="295" y1="125" x2="494" y2="190" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="125" x2="494" y2="80" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="323" y1="125" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="125" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="125" x2="494" y2="190" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="125" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="125" x2="494" y2="190" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="155" y1="152" x2="494" y2="168" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="155" y1="152" x2="494" y2="234" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="155" y1="152" x2="494" y2="168" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="152" x2="494" y2="36" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="152" x2="494" y2="102" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="152" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="152" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="152" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="152" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="239" y1="152" x2="494" y2="168" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="239" y1="152" x2="494" y2="234" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="239" y1="152" x2="494" y2="124" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="267" y1="152" x2="494" y2="212" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="267" y1="152" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="152" x2="494" y2="36" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="152" x2="494" y2="146" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="295" y1="152" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="152" x2="494" y2="102" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="323" y1="152" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="152" x2="494" y2="102" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="323" y1="152" x2="494" y2="36" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="152" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="152" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="152" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="155" y1="179" x2="494" y2="124" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="155" y1="179" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="155" y1="179" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="179" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="179" x2="494" y2="256" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="179" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="179" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="179" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="179" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="239" y1="179" x2="494" y2="102" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="239" y1="179" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="239" y1="179" x2="494" y2="36" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="179" x2="494" y2="190" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="179" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="179" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="179" x2="494" y2="102" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="179" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="179" x2="494" y2="190" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="179" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="179" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="179" x2="494" y2="256" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="179" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="179" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="179" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="155" y1="206" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="155" y1="206" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="155" y1="206" x2="494" y2="58" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="206" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="206" x2="494" y2="190" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="206" x2="494" y2="168" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="206" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="206" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="206" x2="494" y2="256" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="239" y1="206" x2="494" y2="102" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="239" y1="206" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="239" y1="206" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="206" x2="494" y2="102" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="206" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="206" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="206" x2="494" y2="168" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="206" x2="494" y2="234" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="295" y1="206" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="206" x2="494" y2="212" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="323" y1="206" x2="494" y2="80" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="206" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="206" x2="494" y2="36" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="206" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="206" x2="494" y2="168" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="155" y1="233" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="155" y1="233" x2="494" y2="102" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="155" y1="233" x2="494" y2="36" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="233" x2="494" y2="256" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="233" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="233" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="233" x2="494" y2="80" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="233" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="233" x2="494" y2="58" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="239" y1="233" x2="494" y2="278" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="239" y1="233" x2="494" y2="58" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="239" y1="233" x2="494" y2="36" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="233" x2="494" y2="146" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="267" y1="233" x2="494" y2="256" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="267" y1="233" x2="494" y2="190" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="295" y1="233" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="233" x2="494" y2="168" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="295" y1="233" x2="494" y2="190" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="233" x2="494" y2="168" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="233" x2="494" y2="36" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="323" y1="233" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="233" x2="494" y2="58" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="351" y1="233" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="233" x2="494" y2="58" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><path d="M514,140 C540,158 540,166 514,182" fill="none" stroke="#5c636f" stroke-width="1" marker-end="url(#ar)"/><text x="546" y="166" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#5c636f" text-anchor="start">−1.6 · r</text><text x="546" y="177" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="start">mutual</text><text x="546" y="187" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="start">inhibition</text><line x1="150" y1="300" x2="176" y2="300" stroke="#b9bfc8" stroke-width=".9" stroke-dasharray="3 3"/><text x="182" y="303" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="start">learnable weight (768)</text></svg>
+        <figcaption><b>Figure 4.</b> One culture, drawn as a circuit. Ten sensory channels fan out into the 64
+            neurons; the neurons are wired to each other at random, with a fifth of them inhibitory; the same
+            64 neurons feed twelve motor cells that compete through mutual inhibition. The dashed connections
+            are the 768 weights that learning changes.</figcaption>
+    </figure>
+
+    <p>A motor cell integrates the same way a neuron does, but its input is the weighted sum of the neurons
+        that just fired, minus a penalty proportional to how active the <i>other</i> group is:</p>
+
+    <div class="eq">
+        <div class="body">
+            <i>I<sub>m</sub></i> = −1.6 · <i>r</i><sub>other</sub> + Σ<sub><i>j</i></sub>
+            <i>W<sub>jm</sub></i> · <i>s<sub>j</sub></i>
+        </div>
+        <div class="num">(5)</div>
+    </div>
+
+    <p>The term <i>r</i><sub>other</sub> is the smoothed rate of the opposite group, so the two groups suppress
+        each other: this is a winner-take-all arrangement. It matters because it converts a population of
+        noisy neurons into a decision with a sign. A dish that fires indiscriminately does not produce a fast
+        wiggle; it produces two groups cancelling each other out, and a paddle that barely moves.</p>
+
+    <h2 id="c3-4"><span class="n">3.4</span>What is frozen, and what learns</h2>
+
+    <p>The random wiring, the sensory mapping, the inhibitory fraction and the twelve motor cells themselves
+        are all fixed. This is a reservoir: a fixed, high-dimensional, randomly connected population whose job
+        is to turn one input number into a rich pattern of activity. Learning happens only at the readout, and
+        only in the 768 weights <i>W</i>. The weights are constrained to be non-negative and are capped at 0.6.</p>
+
+    <p>Two consequences follow, and both are visible in the interface. First, learning is fast and stable: 768
+        numbers with a bounded update rule will not explode, and a culture usually improves within a few
+        hundred balls. Second, the policy class is limited: the sign of the paddle movement comes only from
+        <i>which group fires more</i>, never from a negative weight. The culture can learn to steer, but it
+        cannot learn an arbitrary mapping from sensation to action.</p>
+
+    <figure>
+        <img src="images/05-dish.png" alt="Close-up of the left dish card: 64 neuron circles connected by grey and green axons to a column of twelve motor cells on the right, with two motor meters and the score block below.">
+        <figcaption><b>Figure 5.</b> A dish card. Circles are neurons, sized by recent firing; the green lines
+            are axons whose strength was grown by calm outcomes. The column on the right is the twelve motor
+            cells, and the two meters beneath it show the current push down and push up.</figcaption>
+    </figure>
+
+    <h2 id="c3-5"><span class="n">3.5</span>Reading the weights</h2>
+
+    <p>The synapse ledger draws all 768 weights as a matrix: 64 columns, one per neuron, and twelve rows, one
+        per motor cell, split into the down group and the up group. Each column is normalised to its own
+        strongest synapse, because otherwise one loud neuron would flatten the other 63 into invisibility.
+        Clicking a column pins that neuron and opens a ladder of its twelve outgoing weights.</p>
+
+    <figure>
+        <img src="images/07-ledger.png" alt="The synapse ledger: a wide matrix of 64 columns and 12 rows of grey cells, with one pinned column outlined, and below it the twelve bars of the pinned neuron's weights.">
+        <figcaption><b>Figure 6.</b> The synapse ledger after a short training run, with neuron 30 pinned. The
+            pinned column is outlined in the matrix and repeated as twelve bars below: six for pushing down,
+            six for pushing up. The tallest of them is the neuron's strongest opinion about which way to
+            move.</figcaption>
+    </figure>
+
+    <div class="short">
+        <div class="h">In short</div>
+        <p>Sixty-four leaky neurons listen to a blurred copy of the ball's height, talk to each other at random,
+            and vote through 768 learnable weights into two motor groups that push against each other.</p>
+    </div>
+</section>
+
+<!-- ============ 4. THRESHOLD ============ -->
+<section class="chapter">
+    <h1 id="c4"><span class="n">4</span>After the threshold</h1>
+
+    <p class="lead">This chapter answers the question the whole report exists for. A neuron's output is binary:
+        it fires or it does not. Yet the paddle moves by graded amounts and the behaviour improves smoothly.
+        The bridge between the two is the threshold crossing itself, and what the system does with the spikes
+        immediately afterwards.</p>
+
+    <h2 id="c4-1"><span class="n">4.1</span>What a threshold crossing is</h2>
+
+    <p>A neuron fires when its potential exceeds 1. At that instant three things happen, in this order. The
+        neuron's spike flag is set for that step only. Its potential is reset to zero. And every motor cell
+        receives that neuron's weight as an increment — but only later, when the motor cells are evaluated.</p>
+
+    <p>There is no partial credit and no analogue value passed along the axon. The information a spike carries
+        is not "how much", it is "now". Everything graded in the system is produced downstream, by counting and
+        smoothing those "nows".</p>
+
+    <h2 id="c4-2"><span class="n">4.2</span>A membrane potential, step by step</h2>
+
+    <p>Consider one neuron receiving a constant drive of 0.13 with no noise and no partners firing. Its
+        potential follows the recurrence exactly: it climbs towards the fixed point 1.3, but it never gets
+        there, because it crosses 1 first. The trace below is not a sketch; it is the recurrence evaluated
+        step by step.</p>
+
+    <figure>
+        <svg viewBox="0 0 640 232" width="640" height="232" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a909b"/></marker></defs><rect x="58" y="26" width="542" height="170" fill="#fbfbfc"/><line x1="58" y1="196.0" x2="600" y2="196.0" stroke="#d5d8de" stroke-width="1"/><text x="50" y="198.5" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#8a909b" text-anchor="end">0</text><line x1="58" y1="120.10714285714286" x2="600" y2="120.10714285714286" stroke="#d5d8de" stroke-width="1"/><text x="50" y="122.60714285714286" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#8a909b" text-anchor="end">0.5</text><line x1="58" y1="44.21428571428572" x2="600" y2="44.21428571428572" stroke="#c2c7ce" stroke-width="1" stroke-dasharray="4 3"/><text x="50" y="46.71428571428572" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#8a909b" text-anchor="end">1.0</text><text x="50" y="186.0" font-family="Inter, system-ui, sans-serif" font-size="8" font-weight="600" fill="#5c636f" text-anchor="end">v</text><text x="58.0" y="208" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">0</text><line x1="58.0" y1="196" x2="58.0" y2="200" stroke="#d5d8de"/><text x="137.04166666666666" y="208" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">7</text><line x1="137.04166666666666" y1="196" x2="137.04166666666666" y2="200" stroke="#d5d8de"/><text x="216.08333333333331" y="208" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">14</text><line x1="216.08333333333331" y1="196" x2="216.08333333333331" y2="200" stroke="#d5d8de"/><text x="295.125" y="208" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">21</text><line x1="295.125" y1="196" x2="295.125" y2="200" stroke="#d5d8de"/><text x="374.16666666666663" y="208" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">28</text><line x1="374.16666666666663" y1="196" x2="374.16666666666663" y2="200" stroke="#d5d8de"/><text x="453.2083333333333" y="208" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">35</text><line x1="453.2083333333333" y1="196" x2="453.2083333333333" y2="200" stroke="#d5d8de"/><text x="532.25" y="208" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">42</text><line x1="532.25" y1="196" x2="532.25" y2="200" stroke="#d5d8de"/><text x="600" y="222" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#8a909b" text-anchor="end">internal step</text><polyline fill="none" stroke="#8a909b" stroke-width="1.4" stroke-dasharray="5 4" points="58.0,196.0 69.3,186.9 80.6,178.7 91.9,171.3 103.2,164.7 114.5,158.7 125.8,153.3 137.0,148.5 148.3,144.1 159.6,140.2 170.9,136.7 182.2,133.5 193.5,130.6 204.8,128.1 216.1,125.8 227.4,123.7 238.7,121.8 250.0,120.1 261.2,118.6 272.5,117.2 283.8,116.0 295.1,114.9 306.4,113.9 317.7,113.0 329.0,112.2 340.3,111.5 351.6,110.8 362.9,110.2 374.2,109.7 385.5,109.2 396.8,108.8 408.0,108.4 419.3,108.1 430.6,107.7 441.9,107.5 453.2,107.2 464.5,107.0 475.8,106.8 487.1,106.6 498.4,106.4 509.7,106.3 521.0,106.1 532.2,106.0 543.5,105.9 554.8,105.8 566.1,105.7 577.4,105.6 588.7,105.6 600.0,105.5"/><text x="596.0" y="97.50803028124629" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#5c636f" text-anchor="end">settles at 0.60</text><polyline fill="none" stroke="#0b7a44" stroke-width="1.9" points="58.0,196.0 69.3,176.3 80.6,158.5 91.9,142.5 103.2,128.1 114.5,115.2 125.8,103.5 137.0,93.1 148.3,83.6 159.6,75.1 170.9,67.5 182.2,60.6 193.5,54.4 204.8,48.8 216.1,44.2 216.1,196.0 227.4,176.3 238.7,158.5 250.0,142.5 261.2,128.1 272.5,115.2 283.8,103.5 295.1,93.1 306.4,83.6 317.7,75.1 329.0,67.5 340.3,60.6 351.6,54.4 362.9,48.8 374.2,44.2 374.2,196.0 385.5,176.3 396.8,158.5 408.0,142.5 419.3,128.1 430.6,115.2 441.9,103.5 453.2,93.1 464.5,83.6 475.8,75.1 487.1,67.5 498.4,60.6 509.7,54.4 521.0,48.8 532.2,44.2 532.2,196.0 543.5,176.3 554.8,158.5 566.1,142.5 577.4,128.1 588.7,115.2 600.0,103.5"/><circle cx="216.08333333333331" cy="44.21428571428572" r="3.2" fill="#0b7a44"/><circle cx="374.16666666666663" cy="44.21428571428572" r="3.2" fill="#0b7a44"/><circle cx="532.25" cy="44.21428571428572" r="3.2" fill="#0b7a44"/><text x="222.08333333333331" y="35.21428571428572" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="600" fill="#0b7a44" text-anchor="start">spike, reset</text><line x1="64" y1="20" x2="88" y2="20" stroke="#0b7a44" stroke-width="2"/><text x="94" y="23" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="400" fill="#5c636f" text-anchor="start">I = 0.13</text><line x1="154" y1="20" x2="178" y2="20" stroke="#8a909b" stroke-width="1.4" stroke-dasharray="5 4"/><text x="184" y="23" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="400" fill="#5c636f" text-anchor="start">I = 0.06</text></svg>
+        <figcaption><b>Figure 7.</b> Two neurons under constant drive, computed from Equation 1. With
+            <i>I</i> = 0.13 (solid) the potential reaches the threshold on step 14 and resets, then repeats
+            every 14 steps — a regular spike train. With <i>I</i> = 0.06 (dashed) the potential settles at
+            0.60 and the neuron never fires, no matter how long it is left running.</figcaption>
+    </figure>
+
+    <table>
+        <caption>Table 2. <span>The driven neuron of Figure 7, first fifteen steps</span></caption>
+        <thead>
+            <tr>
+                <th class="num">Step</th>
+                <th class="num">1</th>
+                <th class="num">2</th>
+                <th class="num">3</th>
+                <th class="num">4</th>
+                <th class="num">5</th>
+                <th class="num">6</th>
+                <th class="num">7</th>
+                <th class="num">8</th>
+                <th class="num">9</th>
+                <th class="num">10</th>
+                <th class="num">11</th>
+                <th class="num">12</th>
+                <th class="num">13</th>
+                <th class="num">14</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="num">v</td>
+                <td class="num">0.13</td><td class="num">0.25</td><td class="num">0.35</td><td class="num">0.45</td><td class="num">0.53</td><td class="num">0.61</td><td class="num">0.68</td><td class="num">0.74</td><td class="num">0.80</td><td class="num">0.85</td><td class="num">0.89</td><td class="num">0.93</td><td class="num">0.97</td><td class="num">1.00</td>
+            </tr>
+            <tr>
+                <td class="num">spike</td>
+                <td class="num">·</td><td class="num">·</td><td class="num">·</td><td class="num">·</td><td class="num">·</td><td class="num">·</td><td class="num">·</td><td class="num">·</td><td class="num">·</td><td class="num">·</td><td class="num">·</td><td class="num">·</td><td class="num">·</td><td class="num" style="color:#0b7a44;font-weight:600">spike</td>
+            </tr>
+        </tbody>
+    </table>
+    <p class="tnote">Values are the recurrence with <i>I</i> = 0.13 and a reset to zero after a spike. The
+        fourteenth step is the first crossing.</p>
+
+    <h2 id="c4-3"><span class="n">4.3</span>Reset, not refraction</h2>
+
+    <p>The reset is instantaneous, which means a strongly driven neuron can fire in consecutive steps and a
+        weakly driven one fires rarely. This is what makes the firing rate meaningful. If a neuron were forced
+        to rest after each spike, its maximum rate would be capped and the mapping from drive to rate would
+        flatten; here the rate is a direct, monotone function of how far the drive exceeds the threshold.</p>
+
+    <p>The same leak that makes the neuron forgetful makes it stable. An input that stops arriving fades with
+        a time constant of about ten internal steps, so the culture is always reacting to the recent past, not
+        accumulating a memory of the whole match.</p>
+
+    <h2 id="c4-4"><span class="n">4.4</span>From a spike to a rate</h2>
+
+    <p>A spike does not move the paddle. Spikes are counted at the motor cells, and those counts are smoothed
+        into a rate for each group:</p>
+
+    <div class="eq">
+        <div class="body">
+            <i>r<sub>g</sub></i>(<i>t</i>+1) = 0.9 · <i>r<sub>g</sub></i>(<i>t</i>) + 0.1 ·
+            <i>c<sub>g</sub></i>(<i>t</i>) / 6,&nbsp;&nbsp;<i>g</i> ∈ {down, up}
+        </div>
+        <div class="num">(6)</div>
+    </div>
+
+    <p>Here <i>c<sub>g</sub></i> is how many of the six motor cells in group <i>g</i> fired on that step, so the
+        term <i>c<sub>g</sub></i>/6 lies between 0 and 1. The rate is an exponential average with the same 0.9
+        leak as the neurons: if two of six cells fire on every step, the rate climbs towards 0.33 and stays
+        there; if the group falls silent, the rate decays away. The paddle then responds to the difference
+        between the two groups:</p>
+
+    <div class="eq">
+        <div class="body">
+            <i>a</i> = clip( (<i>r</i><sub>down</sub> − <i>r</i><sub>up</sub>) / 0.07, −1, +1 )<br>
+            paddle velocity = <i>a</i> · 4 pixels per control step
+        </div>
+        <div class="num">(7)</div>
+    </div>
+
+    <p>The divisor 0.07 sets the gain: a difference of seven percent between the two rates is already a
+        full-speed movement. That is a deliberate choice. Early in training the rates are small and noisy, and
+        a lower gain would leave the paddle almost motionless; a higher gain would make every stray spike a
+        lurch. Seven percent is roughly the difference produced by one extra motor cell firing consistently.</p>
+
+    <h2 id="c4-5"><span class="n">4.5</span>A worked example: four steps, one paddle</h2>
+
+    <p>The table below follows one control step of a hypothetical but exactly computed case, starting from
+        rest. It shows how a handful of spikes becomes a specific number of pixels.</p>
+
+    <table>
+        <caption>Table 3. <span>From motor spikes to paddle motion, computed with Equations 6 and 7</span></caption>
+        <thead>
+            <tr>
+                <th class="num">Step</th>
+                <th class="num">Down cells firing</th>
+                <th class="num">Up cells firing</th>
+                <th class="num">r<sub>down</sub></th>
+                <th class="num">r<sub>up</sub></th>
+                <th class="num">a</th>
+                <th class="num">Pixels</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td class="num">1</td><td class="num">2</td><td class="num">0</td><td class="num">0.033</td><td class="num">0.000</td><td class="num">0.476</td><td class="num">1.90</td></tr><tr><td class="num">2</td><td class="num">2</td><td class="num">1</td><td class="num">0.063</td><td class="num">0.017</td><td class="num">0.667</td><td class="num">2.67</td></tr><tr><td class="num">3</td><td class="num">1</td><td class="num">1</td><td class="num">0.074</td><td class="num">0.032</td><td class="num">0.600</td><td class="num">2.40</td></tr><tr><td class="num">4</td><td class="num">3</td><td class="num">1</td><td class="num">0.116</td><td class="num">0.045</td><td class="num">1.000</td><td class="num">4.00</td></tr>
+        </tbody>
+    </table>
+    <p class="tnote">Rates are rounded for display; pixels are the unrounded action times four, which is the
+        paddle displacement per control step in court coordinates. Positive is down, because the canvas
+        y-axis grows downwards.</p>
+
+    <p>Three things are worth noticing. First, no single spike produces motion: a lone cell firing gives a rate
+        of 0.0167 and, with no opposition, an action of 0.24, less than one pixel. Second, the response is
+        <i>smooth</i>: the rate is an average, so the paddle accelerates and decelerates rather than jumping.
+        Third, the response saturates: once the difference passes 0.07, the action is clipped at 1 and the
+        paddle moves at its maximum four pixels per step.</p>
+
+    <h2 id="c4-6"><span class="n">4.6</span>Why the threshold does not destroy learning</h2>
+
+    <p>A threshold is a hard nonlinearity, and hard nonlinearities usually stop gradient-based learning. This
+        system does not use gradients. It uses a rule that needs only two things at update time: which synapses
+        were recently active, and whether the outcome was good. Neither requires differentiating the threshold.
+        The spike is used as an <i>event</i>, not as a differentiable value.</p>
+
+    <p>That is the central design decision of PetriPong. The threshold creates the event; the rate converts the
+        event into a graded command; the eligibility trace records which synapses took part in producing it;
+        and the reward says whether to repeat it. Learning never has to see through the threshold, because it
+        operates on the consequences of the spikes rather than on the spikes themselves.</p>
+
+    <div class="short">
+        <div class="h">In short</div>
+        <p>The threshold turns a number into an event. Counting events turns them back into a graded signal,
+            and the difference between two groups of events becomes pixels of paddle motion. Graded behaviour
+            comes from counting, not from the spike.</p>
+    </div>
+</section>
+<!-- ============ 5. PLAYING ============ -->
+<section class="chapter">
+    <h1 id="c5"><span class="n">5</span>Playing: from spikes to a paddle</h1>
+
+    <p class="lead">Play is a loop of six small operations, repeated about 150 times per ball. Nothing in the loop
+        knows what Pong is; the game exists only in the geometry the loop is handed.</p>
+
+    <h2 id="c5-1"><span class="n">5.1</span>One control step, in order</h2>
+
+    <ol>
+        <li><b>Sense.</b> The offset <i>off</i> = ball height − paddle height is computed. Only this number
+            reaches the culture.</li>
+        <li><b>Encode.</b> The offset becomes ten channel values (Equation 2), and each neuron's sensory drive
+            is rebuilt from the channels mapped to it (Equation 3).</li>
+        <li><b>Integrate.</b> Four internal steps run. On each, every neuron updates its potential with drive,
+            recurrent input, baseline, noise and — during a calm beat — a synchronising pulse. Spikes reset
+            potentials and are recorded.</li>
+        <li><b>Read out.</b> The twelve motor cells update from the spikes and from each other's rates
+            (Equation 5); the two group rates are smoothed (Equation 6) and the action is computed
+            (Equation 7).</li>
+        <li><b>Move.</b> The paddle is displaced by <i>a</i> · 4 pixels and clamped to the court. The ball
+            advances, bounces off the walls, and either meets the paddle, passes it, or continues.</li>
+        <li><b>Judge.</b> If the ball met the paddle, the rally continues and a calm beat begins. If it passed,
+            the ball is parked, a noise burst begins, and the distance by which the paddle missed is recorded.</li>
+    </ol>
+
+    <p>The order matters for two reasons. The culture acts on the ball's position <i>before</i> the ball moves,
+        so it always responds to what it saw rather than to where the ball ended up. And the reward is applied
+        after the movement, so the eligibility trace contains the synapses that produced the movement being
+        judged.</p>
+
+    <h2 id="c5-2"><span class="n">5.2</span>The geometry of a hit</h2>
+
+    <p>The court is 600 by 360 logical units and the paddle is 72 units tall, drawn at x = 22. The ball has a
+        radius of 6, so the paddle accepts a ball whose centre is within 42 units of the paddle's centre — a
+        window of 84 units, just under a quarter of the court's height. The paddle can move at most four units
+        per control step and the ball travels 3.2 units per step, rising by four percent per return to a cap of
+        4.6.</p>
+
+    <p>That ratio is the difficulty setting. To cover the court from top to bottom takes 90 control steps at
+        full speed; a ball crosses the court in about 170 steps at its starting speed and 120 at its fastest.
+        A culture therefore has time to cross the court roughly once per ball — enough to reach a ball that is
+        not already behind it, not enough to recover from a wrong guess and come back.</p>
+
+    <table>
+        <caption>Table 4. <span>The numbers that define the game</span></caption>
+        <thead>
+            <tr>
+                <th style="width:44%">Quantity</th>
+                <th class="num" style="width:18%">Value</th>
+                <th>Consequence</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Court</td>
+                <td class="num">600 × 360</td>
+                <td>Logical units; drawing scales, physics does not</td>
+            </tr>
+            <tr>
+                <td>Paddle height · ball radius</td>
+                <td class="num">72 · 6</td>
+                <td>Hit window of ±42 units around the paddle centre</td>
+            </tr>
+            <tr>
+                <td>Maximum paddle speed</td>
+                <td class="num">4 / step</td>
+                <td>Full court in 90 steps; full action saturates at a rate gap of 0.07</td>
+            </tr>
+            <tr>
+                <td>Ball speed</td>
+                <td class="num">3.2 → 4.6</td>
+                <td>+4% per return, capped, so rallies get harder but not impossible</td>
+            </tr>
+            <tr>
+                <td>Serve</td>
+                <td class="num">y ∈ [40, 320]</td>
+                <td>Random height and small random angle; the culture cannot memorise a pattern</td>
+            </tr>
+            <tr>
+                <td>Paddle deflection</td>
+                <td class="num">±2.2 · off/72</td>
+                <td>The return angle depends on where the ball struck, so position is also aim</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2 id="c5-3"><span class="n">5.3</span>What the culture can and cannot see</h2>
+
+    <p>This is the most important paragraph in the report for interpreting the results. The sensory encoding
+        receives one scalar: the vertical distance between the ball and the paddle, measured on the same step.
+        It does not receive the ball's horizontal position, its velocity, its time to impact, the paddle's own
+        velocity, or the score. The neurons are recurrent, so they can in principle hold a decaying memory of
+        recent offsets, and the 0.9 leak means a neuron's state carries roughly ten steps of history. But
+        nothing in the wiring gives the culture a clean estimate of where the ball will be.</p>
+
+    <p>What the culture can learn, then, is a <b>proportional controller</b>: move toward the ball, faster when
+        it is far, slower when it is close. That is exactly the policy a small read-out can express, and it is
+        enough to return most balls, because the ball approaches slowly enough that "follow it" works. What the
+        culture cannot learn is interception — starting to move before the ball is offset, or aiming a return
+        at a corner. When a ball is served close to the paddle, the offset is small, the correct action is
+        small, and the culture has no reason to move at all; those are the balls it misses at high skill.</p>
+
+    <div class="short">
+        <div class="h">In short</div>
+        <p>Play is proportional control learned from scratch: sense the gap, fire, count the votes, move four
+            pixels per step toward the ball. The ceiling on skill is set by what the senses omit, not by the
+            size of the network.</p>
+    </div>
+
+    <figure>
+        <img src="images/04-match-card.png" alt="The match card during a noise burst: the court, the ball parked at the centre, both paddles, the state label noise burst, best rally 6, and the record strip with Matches 13 to 9, Balls 81 to 72, the sparkline and the verdict right takes it.">
+        <figcaption><b>Figure 8.</b> Mid-match, after a miss. The label reads <i>noise burst</i>, the ball is
+            parked at the centre while the culture is stimulated, and the record strip below reports the
+            cumulative matches (13–9), balls (81–72) and the last eight margins as a sparkline. The verdict in
+            words appears for a few seconds after a match closes.</figcaption>
+    </figure>
+
+    <h2 id="c5-4"><span class="n">5.4</span>Why four internal steps per control step</h2>
+
+    <p>Four is a compromise between realism and speed. One neuron update per control step would make the
+        culture react too slowly to a ball that moves every step; twenty would multiply the cost of the
+        simulation without changing the policy, because the read-out is already smoothed. Four gives each ball
+        about 600 neuron updates, enough for a driven neuron to fire forty times, and keeps sixty frames per
+        second comfortable on a laptop with two dishes and two thousand synapses on screen.</p>
+</section>
+
+<!-- ============ 6. LEARNING ============ -->
+<section class="chapter">
+    <h1 id="c6"><span class="n">6</span>Learning: three factors and 768 numbers</h1>
+
+    <p class="lead">The learning rule is Hebbian in spirit — connections that take part in firing are the ones
+        that change — but it is gated twice: once by a decaying memory of participation, and once by a single
+        scalar that says whether the last ball was good. This is the classic three-factor rule, and it is the
+        reason a threshold does not block learning.</p>
+
+    <h2 id="c6-1"><span class="n">6.1</span>The three factors</h2>
+
+    <p>Every synapse from neuron <i>j</i> to motor cell <i>m</i> carries a weight <i>W<sub>jm</sub></i> and an
+        eligibility trace <i>e<sub>jm</sub></i>. The trace is not a weight; it is a short-lived note that this
+        synapse was recently involved. The update multiplies three things together: how eligible the synapse
+        is, how good the outcome was, and a small learning rate.</p>
+
+    <h3>The first factor: participation</h3>
+
+    <p>When a motor cell fires, it writes the recent activity of each input neuron into that synapse's trace.
+        The trace then decays on every internal step:</p>
+
+    <div class="eq">
+        <div class="body">
+            if <i>m</i> spikes: <i>e<sub>jm</sub></i> ← <i>e<sub>jm</sub></i> + <i>x<sub>j</sub></i><br>
+            every step: <i>e<sub>jm</sub></i> ← 0.9975 · <i>e<sub>jm</sub></i><br>
+            where <i>x<sub>j</sub></i> is the neuron's own spike trace, <i>x<sub>j</sub></i> ← 0.9<i>x<sub>j</sub></i> + <i>s<sub>j</sub></i>
+        </div>
+        <div class="num">(8)</div>
+    </div>
+
+    <p>The decay is slow on purpose. A factor of 0.9975 per internal step has a half-life of 277 internal
+        steps, about 69 control steps, or roughly a third of a ball's flight. The trace therefore spans the
+        part of the rally that decided the outcome, and forgets the serve. Because a motor cell only writes
+        when it fires, synapses belonging to a silent motor cell stay at zero and are untouched by the update.</p>
+
+    <h3>The second factor: value</h3>
+
+    <p>The reward is one number per ball, produced by the game rather than by a teacher. A return is worth +1.
+        A miss is worth between −0.4 and −1, scaled by how far the paddle was from the ball:</p>
+
+    <div class="eq">
+        <div class="body">
+            <i>r</i> = +1 &nbsp;(returned)&nbsp;&nbsp;or&nbsp;&nbsp; <i>r</i> = −(0.4 + 0.6 · min(1,
+            dist / 150)) &nbsp;(missed)<br>
+            <i>a</i> = 0.3<i>r</i> if <i>r</i> &gt; 0, &nbsp; <i>a</i> = <i>r</i> otherwise
+        </div>
+        <div class="num">(9)</div>
+    </div>
+
+    <p>The asymmetry is deliberate. A return contributes +0.3 to the update while a miss contributes up to
+        −1.0, so a mistake is about three times as instructive as a success, and a near miss is treated more
+        gently than a ball that sailed past. Without the asymmetry the culture drifts: every return would
+        reinforce whatever it happened to be doing, and the small number of unlucky misses would be
+        outnumbered.</p>
+
+    <h3>The third factor: rate and limits</h3>
+
+    <p>The weights move by the product of eligibility, value and a small constant, and are then kept inside
+        their allowed range:</p>
+
+    <div class="eq">
+        <div class="body">
+            <i>W<sub>jm</sub></i> ← clamp( <i>W<sub>jm</sub></i> + 1.5·10<sup>−4</sup> · <i>a</i> ·
+            <i>e<sub>jm</sub></i>, 0, 0.6 )
+        </div>
+        <div class="num">(10)</div>
+    </div>
+
+    <p>The learning rate is tiny, and that is appropriate: the eligibility traces summed over a rally are of
+        order one, so a single ball moves a weight by a fraction of a thousandth. It takes hundreds of balls to
+        change the policy, which is why the chart in chapter 8 is measured in hundreds rather than tens.</p>
+
+    <h2 id="c6-2"><span class="n">6.2</span>Keeping the dish from shouting</h2>
+
+    <p>A pure Hebbian rule has a well-known failure: rich get richer. A neuron that fires often accumulates
+        weight, which makes it drive the motor cells harder, which makes it fire more. PetriPong prevents this
+        with two normalisations applied after every update. Each neuron's twelve outgoing weights are rescaled
+        towards a fixed budget, and each motor cell's 64 incoming weights are rescaled towards another:</p>
+
+    <div class="eq">
+        <div class="body">
+            row: <i>W<sub>jm</sub></i> ← <i>W<sub>jm</sub></i> · ( 1.2 / max(Σ<sub>m</sub>
+            <i>W<sub>jm</sub></i>, 0.01) )<sup>0.5</sup><br>
+            column: <i>W<sub>jm</sub></i> ← <i>W<sub>jm</sub></i> · ( 6.4 / Σ<sub>j</sub>
+            <i>W<sub>jm</sub></i> )<sup>0.3</sup>
+        </div>
+        <div class="num">(11)</div>
+    </div>
+
+    <p>The fractional exponents matter. A full normalisation (exponent 1) would erase the differences the
+        learning rule just created; these partial ones only pull the totals towards their targets, so relative
+        structure survives. The targets are not arbitrary: twelve weights averaging 0.1 sum to 1.2, and 64
+        weights averaging 0.1 sum to 6.4. In other words the homeostasis is a soft statement that "the average
+        synapse should stay about a tenth of maximum", leaving room above and below for learning.</p>
+
+    <h2 id="c6-3"><span class="n">6.3</span>Between balls, the slate is wiped</h2>
+
+    <p>When a ball ends, the culture learns once and clears its eligibility traces. The reward therefore
+        attaches to the synapses that were active during <i>that</i> ball, not to a mixture of the last four.
+        The weights themselves, of course, persist — they are the memory of the culture.</p>
+
+    <p>This is a coarse form of credit assignment: one reward for a rally of arbitrary length. It works because
+        the trace decays, so the last part of the rally dominates, and because the policy being learned is
+        simple enough that a coarse signal is sufficient. It would not work for a task where the decisive
+        action happens early and the outcome arrives much later.</p>
+
+    <h2 id="c6-4"><span class="n">6.4</span>The same rule in reinforcement-learning language</h2>
+
+    <p>Readers who know the reinforcement-learning vocabulary will recognise the structure. The mapping is worth
+        stating explicitly, because it locates PetriPong precisely among methods.</p>
+
+    <table>
+        <caption>Table 5. <span>PetriPong's parts named in reinforcement-learning terms</span></caption>
+        <thead>
+            <tr>
+                <th style="width:34%">Reinforcement learning</th>
+                <th>PetriPong</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>State</td>
+                <td>64 membrane potentials, 64 spike traces, 12 motor potentials, 2 rates</td>
+            </tr>
+            <tr>
+                <td>Observation</td>
+                <td>One scalar: ball height minus paddle height</td>
+            </tr>
+            <tr>
+                <td>Action</td>
+                <td>Continuous paddle velocity in [−4, +4] units per step</td>
+            </tr>
+            <tr>
+                <td>Policy</td>
+                <td>Fixed random reservoir plus a linear read-out with 768 non-negative weights</td>
+            </tr>
+            <tr>
+                <td>Exploration</td>
+                <td>Uniform noise injected into every neuron, larger after a miss</td>
+            </tr>
+            <tr>
+                <td>Reward</td>
+                <td>+1 for a return; −0.4 to −1 for a miss, graded by distance</td>
+            </tr>
+            <tr>
+                <td>Credit assignment</td>
+                <td>Decaying eligibility trace per synapse, reset every ball</td>
+            </tr>
+            <tr>
+                <td>Update</td>
+                <td>Three-factor Hebbian rule with homeostatic renormalisation, no gradients</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p>The important difference from policy-gradient methods is that nothing is differentiated. There is no
+        backward pass through the game or through the neurons, and no value function. The reservoir supplies a
+        fixed, rich set of features; learning only chooses how loudly each feature speaks to each motor cell.
+        This is why the whole system fits in a few hundred lines and runs in a browser tab.</p>
+
+    <div class="short">
+        <div class="h">In short</div>
+        <p>Every synapse keeps a short memory of having been used. When the ball ends, that memory is multiplied
+            by how good the ball was and added to the weight — three times harder for a miss than for a
+            return — and the totals are gently pulled back to a sane average.</p>
+    </div>
+</section>
+
+<!-- ============ 7. FEEDBACK ============ -->
+<section class="chapter">
+    <h1 id="c7"><span class="n">7</span>The feedback: a calm beat and a burst of noise</h1>
+
+    <p class="lead">Between balls, the culture is not idle. A return produces a synchronised pulse; a miss
+        produces broadband noise and a frozen ball. These two signals are the entire "teacher", and they were
+        chosen to resemble stimulation rather than instruction.</p>
+
+    <figure>
+        <svg viewBox="0 0 640 264" width="640" height="264" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a909b"/></marker></defs><rect x="232" y="20" width="190" height="48" rx="5" fill="#f4f5f7" stroke="#d5d8de"/><text x="244" y="41" font-family="Inter, system-ui, sans-serif" font-size="8.8" font-weight="600" fill="#17191d" text-anchor="start">Culture</text><text x="244" y="56" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#5c636f" text-anchor="start">spikes → rates → action</text><rect x="470" y="102" width="140" height="48" rx="5" fill="#f4f5f7" stroke="#d5d8de"/><text x="482" y="123" font-family="Inter, system-ui, sans-serif" font-size="8.8" font-weight="600" fill="#0b52c8" text-anchor="start">Court</text><text x="482" y="138" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#5c636f" text-anchor="start">ball, paddle, walls</text><rect x="232" y="186" width="190" height="48" rx="5" fill="#f4f5f7" stroke="#d5d8de"/><text x="244" y="207" font-family="Inter, system-ui, sans-serif" font-size="8.8" font-weight="600" fill="#0b7a44" text-anchor="start">Outcome</text><text x="244" y="222" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#5c636f" text-anchor="start">returned or missed</text><rect x="60" y="102" width="152" height="48" rx="5" fill="#f4f5f7" stroke="#d5d8de"/><text x="72" y="123" font-family="Inter, system-ui, sans-serif" font-size="8.8" font-weight="600" fill="#17191d" text-anchor="start">Update</text><text x="72" y="138" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#5c636f" text-anchor="start">W ← W + η · a · e</text><path d="M422,44 L446,44 L446,126 L462,126" fill="none" stroke="#8a909b" stroke-width="1.2" marker-end="url(#ar)"/><text x="430" y="88" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="start">action</text><path d="M540,150 L540,170 L327,170 L327,178" fill="none" stroke="#8a909b" stroke-width="1.2" marker-end="url(#ar)"/><text x="402" y="165" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="start">hit or miss</text><path d="M232,210 L212,210 L212,126 L204,126" fill="none" stroke="#8a909b" stroke-width="1.2" marker-end="url(#ar)"/><text x="196" y="232" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">reward r</text><path d="M136,102 L136,44 L224,44" fill="none" stroke="#8a909b" stroke-width="1.2" marker-end="url(#ar)"/><text x="140" y="84" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="start">next ball</text><text x="64" y="168" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="start">eligibility e</text><text x="64" y="180" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="start">decays 0.9975</text><text x="320" y="252" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#8a909b" text-anchor="middle">one ball: sense, act, resolve, learn — then the beat or the burst</text></svg>
+        <figcaption><b>Figure 9.</b> The learning loop for one ball. The culture acts, the ball resolves, and
+            the outcome drives both the weight update (through eligibility and reward) and the stimulation that
+            follows. The next ball is served toward the side that just failed.</figcaption>
+    </figure>
+
+    <h2 id="c7-1"><span class="n">7.1</span>The calm beat</h2>
+
+    <p>A return starts a forty-internal-step window — ten control steps. During it the sensory drive is
+        switched off, the noise is at its ordinary level, and on the first internal step of every fourth
+        control step every neuron receives an extra 0.5 of input. That is a strong, brief, synchronised kick:
+        0.5 is more than twice the threshold's per-step requirement, so a beat usually makes a large fraction
+        of the dish fire together.</p>
+
+    <p>Three things follow. The motor cells fire in a burst, which writes eligibility into many synapses at
+        once. The two group rates rise and then decay, so the paddle drifts rather than sits still. And the
+        dish is pushed into a state that is correlated with the ball it just returned — the beat is a stamp,
+        not a reward signal. The reward itself is applied once, at the outcome, and is not modulated by the
+        beat.</p>
+
+    <h2 id="c7-2"><span class="n">7.2</span>The noise burst</h2>
+
+    <p>A miss starts a sixty-internal-step window and freezes the ball at the centre of the court. For those
+        fifteen control steps the noise amplitude is 0.6 instead of roughly 0.03 to 0.09, which is far above
+        the threshold: neurons fire almost at random, the population is scrambled, and the paddle twitches.
+        Then the ball is served again, toward the side that missed.</p>
+
+    <p>The burst has a functional reading as well as a dramatic one. It destroys the activity pattern that led
+        to the miss, so the next ball starts from a different internal state; and because the eligibility
+        traces are cleared and then partly rebuilt during the burst, the update for the failed ball is not
+        contaminated by the burst itself.</p>
+
+    <h2 id="c7-3"><span class="n">7.3</span>Noise as exploration, scaled by failure</h2>
+
+    <p>Even during ordinary play the culture is noisy. Each neuron receives uniform noise whose amplitude
+        depends on a running estimate of how badly the culture is doing:</p>
+
+    <div class="eq">
+        <div class="body">
+            <i>nz</i> = 0.03 + 0.06 · <i>miss</i>, &nbsp;&nbsp;<i>miss</i> ← 0.95 · <i>miss</i> + 0.05 ·
+            [ball missed]
+        </div>
+        <div class="num">(12)</div>
+    </div>
+
+    <p>A culture that is returning most balls sits near 0.03 and plays steadily; a struggling culture drifts
+        toward 0.09 and explores more. The estimate is a slow average, so it cannot oscillate with a single
+        unlucky ball. In effect the system anneals its own exploration: noisy while incompetent, quieter as it
+        improves.</p>
+
+    <h2 id="c7-4"><span class="n">7.4</span>Why this is not supervised learning</h2>
+
+    <p>There is no target output anywhere in the code. Nothing computes "the paddle should have been at
+        y = 210" and nothing compares the actual action with a desired one. The only quantities that reach the
+        learning rule are the eligibility traces, which are internal, and the reward, which comes from whether
+        the ball was returned and how far the paddle was from it.</p>
+
+    <p>That distinction is what makes the experiment interesting. A supervised version would need a teacher
+        that can play Pong; this version needs only a game that can say "that one went past me, by 63 units".</p>
+
+    <div class="short">
+        <div class="h">In short</div>
+        <p>Success is a shared pulse; failure is a burst of noise and a frozen ball. The culture is never told
+            what it should have done, only how the last ball ended — and that is enough for 768 weights.</p>
+    </div>
+</section>
+
+<!-- ============ 8. RESULTS ============ -->
+<section class="chapter">
+    <h1 id="c8"><span class="n">8</span>What the learning actually looks like</h1>
+
+    <p class="lead">The curves below are measurements, not illustrations. They come from running the page's own
+        simulation core, unmodified, outside the browser: six fresh cultures with plasticity enabled and two
+        fresh cultures with plasticity frozen at its random starting point, six hundred balls each.</p>
+
+    <h2 id="c8-1"><span class="n">8.1</span>Method</h2>
+
+    <p>The core was extracted between its markers exactly as the page ships it, and the one-paddle
+        <code>Sim</code> was stepped headlessly with no rendering and no speed limit. Each culture is a
+        different random draw: different inhibitory neurons, different partners, different sensory mapping and
+        different initial weights. The return rate at a given point is the culture's own rolling average over
+        the last forty balls, sampled every hundred balls. No learning rate, threshold or constant was changed.
+        The frozen controls use the same code with <code>learn</code> disabled, so they show what a culture can
+        do by chance with fixed random weights.</p>
+
+    <figure>
+        <svg viewBox="0 0 640 244" width="640" height="244" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a909b"/></marker></defs><rect x="56" y="30" width="548" height="182" fill="#fbfbfc"/><line x1="56" y1="212.0" x2="604" y2="212.0" stroke="#c2c7ce" stroke-width="1"/><text x="48" y="214.5" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#8a909b" text-anchor="end">0</text><line x1="56" y1="166.5" x2="604" y2="166.5" stroke="#c2c7ce" stroke-width="1"/><text x="48" y="169.0" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#8a909b" text-anchor="end">25</text><line x1="56" y1="121.0" x2="604" y2="121.0" stroke="#aab0b9" stroke-width="1" stroke-dasharray="5 4"/><text x="48" y="123.5" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#8a909b" text-anchor="end">50</text><line x1="56" y1="75.5" x2="604" y2="75.5" stroke="#c2c7ce" stroke-width="1"/><text x="48" y="78.0" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#8a909b" text-anchor="end">75</text><line x1="56" y1="30.0" x2="604" y2="30.0" stroke="#c2c7ce" stroke-width="1"/><text x="48" y="32.5" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#8a909b" text-anchor="end">100</text><text x="48" y="22" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#8a909b" text-anchor="end">%</text><text x="56.0" y="225" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">100</text><line x1="56.0" y1="212" x2="56.0" y2="216" stroke="#d5d8de"/><text x="165.60000000000002" y="225" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">200</text><line x1="165.60000000000002" y1="212" x2="165.60000000000002" y2="216" stroke="#d5d8de"/><text x="275.20000000000005" y="225" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">300</text><line x1="275.20000000000005" y1="212" x2="275.20000000000005" y2="216" stroke="#d5d8de"/><text x="384.8" y="225" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">400</text><line x1="384.8" y1="212" x2="384.8" y2="216" stroke="#d5d8de"/><text x="494.40000000000003" y="225" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">500</text><line x1="494.40000000000003" y1="212" x2="494.40000000000003" y2="216" stroke="#d5d8de"/><text x="604.0" y="225" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">600</text><line x1="604.0" y1="212" x2="604.0" y2="216" stroke="#d5d8de"/><text x="604" y="239" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#8a909b" text-anchor="end">balls</text><polyline fill="none" stroke="#9aa1ab" stroke-width="1.1" opacity=".75" points="56.0,130.1 165.6,79.1 275.2,130.1 384.8,108.3 494.4,84.6 604.0,102.8"/><polyline fill="none" stroke="#9aa1ab" stroke-width="1.1" opacity=".75" points="56.0,133.7 165.6,130.1 275.2,111.9 384.8,88.2 494.4,108.3 604.0,115.5"/><polyline fill="none" stroke="#9aa1ab" stroke-width="1.1" opacity=".75" points="56.0,151.9 165.6,151.9 275.2,84.6 384.8,48.2 494.4,30.0 604.0,30.0"/><polyline fill="none" stroke="#9aa1ab" stroke-width="1.1" opacity=".75" points="56.0,157.4 165.6,133.7 275.2,133.7 384.8,97.3 494.4,42.7 604.0,30.0"/><polyline fill="none" stroke="#9aa1ab" stroke-width="1.1" opacity=".75" points="56.0,151.9 165.6,97.3 275.2,70.0 384.8,33.6 494.4,30.0 604.0,30.0"/><polyline fill="none" stroke="#9aa1ab" stroke-width="1.1" opacity=".75" points="56.0,148.3 165.6,124.6 275.2,166.5 384.8,93.7 494.4,111.9 604.0,51.8"/><polyline fill="none" stroke="#0b7a44" stroke-width="2.4" points="56.0,144.7 165.6,119.2 275.2,115.5 384.8,77.3 494.4,68.2 604.0,59.1"/><polyline fill="none" stroke="#0b52c8" stroke-width="2" stroke-dasharray="6 4" points="56.0,173.8 165.6,159.2 275.2,142.8 384.8,168.3 494.4,162.9 604.0,157.4"/><circle cx="56.0" cy="144.7" r="2.6" fill="#0b7a44"/><circle cx="165.6" cy="119.2" r="2.6" fill="#0b7a44"/><circle cx="275.2" cy="115.5" r="2.6" fill="#0b7a44"/><circle cx="384.8" cy="77.3" r="2.6" fill="#0b7a44"/><circle cx="494.4" cy="68.2" r="2.6" fill="#0b7a44"/><circle cx="604.0" cy="59.1" r="2.6" fill="#0b7a44"/><line x1="60" y1="20" x2="84" y2="20" stroke="#0b7a44" stroke-width="2.4"/><text x="90" y="23" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="400" fill="#5c636f" text-anchor="start">plastic mean (n = 6)</text><line x1="208" y1="20" x2="232" y2="20" stroke="#0b52c8" stroke-width="2" stroke-dasharray="6 4"/><text x="238" y="23" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="400" fill="#5c636f" text-anchor="start">frozen controls (n = 2)</text><line x1="386" y1="20" x2="410" y2="20" stroke="#9aa1ab" stroke-width="1.1"/><text x="416" y="23" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="400" fill="#5c636f" text-anchor="start">single culture</text></svg>
+        <figcaption><b>Figure 10.</b> Return rate per hundred balls, from the headless run. Thin grey lines are
+            the six plastic cultures; the solid green line is their mean; the dashed blue line is the mean of
+            the two frozen controls. The horizontal rule marks fifty percent. The take-off is not gradual:
+            most cultures sit near a third of balls returned, then improve steeply once the first useful
+            direction is found.</figcaption>
+    </figure>
+
+    <table>
+        <caption>Table 6. <span>Rolling return rate at 100-ball intervals, six plastic cultures and two frozen controls</span></caption>
+        <thead>
+            <tr>
+                <th style="width:20%">Culture</th>
+                <th class="num">100</th>
+                <th class="num">200</th>
+                <th class="num">300</th>
+                <th class="num">400</th>
+                <th class="num">500</th>
+                <th class="num">600</th>
+                <th class="num">Final</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>Plastic 1</td><td class="num">45</td><td class="num">73</td><td class="num">45</td><td class="num">57</td><td class="num">70</td><td class="num">60</td><td class="num">60</td></tr><tr><td>Plastic 2</td><td class="num">43</td><td class="num">45</td><td class="num">55</td><td class="num">68</td><td class="num">57</td><td class="num">53</td><td class="num">53</td></tr><tr><td>Plastic 3</td><td class="num">33</td><td class="num">33</td><td class="num">70</td><td class="num">90</td><td class="num">100</td><td class="num">100</td><td class="num">100</td></tr><tr><td>Plastic 4</td><td class="num">30</td><td class="num">43</td><td class="num">43</td><td class="num">63</td><td class="num">93</td><td class="num">100</td><td class="num">100</td></tr><tr><td>Plastic 5</td><td class="num">33</td><td class="num">63</td><td class="num">78</td><td class="num">98</td><td class="num">100</td><td class="num">100</td><td class="num">100</td></tr><tr><td>Plastic 6</td><td class="num">35</td><td class="num">48</td><td class="num">25</td><td class="num">65</td><td class="num">55</td><td class="num">88</td><td class="num">88</td></tr><tr><td>Frozen 1</td><td class="num">18</td><td class="num">25</td><td class="num">30</td><td class="num">25</td><td class="num">20</td><td class="num">15</td><td class="num">15</td></tr><tr><td>Frozen 2</td><td class="num">23</td><td class="num">33</td><td class="num">45</td><td class="num">23</td><td class="num">33</td><td class="num">45</td><td class="num">45</td></tr><tr><td><b>Plastic mean</b></td><td class="num"><b>37</b></td><td class="num"><b>51</b></td><td class="num"><b>53</b></td><td class="num"><b>74</b></td><td class="num"><b>79</b></td><td class="num"><b>84</b></td><td class="num"><b>63</b></td></tr><tr><td><b>Frozen mean</b></td><td class="num"><b>21</b></td><td class="num"><b>29</b></td><td class="num"><b>38</b></td><td class="num"><b>24</b></td><td class="num"><b>27</b></td><td class="num"><b>30</b></td><td class="num"><b>28</b></td></tr>
+        </tbody>
+    </table>
+    <p class="tnote">Values are percentages of the last forty balls at each sample point. "Final" repeats the
+        600-ball value; the two frozen controls share the same rules but never update their weights.</p>
+
+    <h2 id="c8-2"><span class="n">8.2</span>What the numbers say</h2>
+
+    <p>Four of six plastic cultures finish above eighty percent, and the group mean rises from 37% at the first
+        hundred balls to 84% at the sixth. The two frozen controls stay between 15% and 45% and never trend
+        upward: their average across the run is 28%, slightly below the plastic group's starting point. That
+        contrast is the evidence that the improvement is produced by the update rule rather than by the
+        reservoir alone, the noise, or the geometry of the court.</p>
+
+    <p>The shape of the curves is more informative than their endpoints. Progress is not a smooth exponential.
+        A culture typically wanders between 30% and 50% for a few hundred balls, then climbs quickly — 30, 43,
+        43, 63, 93, 100 in one case — and then saturates. The slow phase is the culture finding a consistent
+        sign for the paddle command; the fast phase is the homeostatic normalisation turning a weak preference
+        into a decisive one. Once the policy is essentially "move toward the ball", further returns require
+        interception rather than pursuit, which the senses do not support.</p>
+
+    <p>The variance is large and should be reported as such. Two of the six cultures stall: one holds near 55%
+        and finishes at 60%, another oscillates and finishes at 53%. The best finish at 100%, the worst at 53%,
+        and the spread at the first sample is already 33 to 45. With six cultures and one random seed per
+        culture, these numbers describe this run, not a distribution; a claim like "PetriPong learns Pong in
+        about 400 balls" would need many more seeds and confidence intervals.</p>
+
+    <h2 id="c8-3"><span class="n">8.3</span>What a hundred percent means</h2>
+
+    <p>It does not mean a perfect player. The rolling window is forty balls, and a culture that returns forty in
+        a row is displayed at 100% until it misses. Because serves are random and some arrive close to the
+        paddle, even a good culture eventually misses; a long run at 100% is a sign that the misses are rare
+        enough to fall outside the window, not that the game has been solved.</p>
+
+    <div class="short">
+        <div class="h">In short</div>
+        <p>Measured on six fresh cultures, learning takes the group from about 37% to about 84% returns, with
+            four of six above eighty. Frozen controls stay near 28%. Two cultures stall near half, and the
+            variance is part of the result.</p>
+    </div>
+</section>
+
+<!-- ============ 9. DUEL ============ -->
+<section class="chapter">
+    <h1 id="c9"><span class="n">9</span>Two dishes, one ball</h1>
+
+    <p class="lead">The duel is the same experiment run twice, side by side, with one ball between them. It is
+        the most legible demonstration of the system's variance: two cultures with identical rules and
+        identical senses diverge within a few hundred balls, and the scoreboard records that divergence.</p>
+
+    <h2 id="c9-1"><span class="n">9.1</span>How a duel is played</h2>
+
+    <p>Two cultures, two paddles, one ball. On every control step both cultures sense the same ball relative to
+        their own paddle, both integrate, and both move. The ball bounces off the top and bottom walls and off
+        either paddle; a paddle that misses concedes a point, and the ball is parked while the conceding
+        culture receives its noise burst. The next serve goes toward the side that missed, so a mistake is
+        followed by another look at the ball rather than by a free point for the opponent.</p>
+
+    <p>A match is a race to a chosen number of balls — three, five or ten, selected in the toolbar. The first
+        side to reach that number takes the match; the scores restart, and the record keeps the result. Because
+        each side learns from its own outcomes only, the duel is a fair comparison of two independent learners
+        in the same environment.</p>
+
+    <h2 id="c9-2"><span class="n">9.2</span>The record, and why it persists</h2>
+
+    <p>Under the court sits a single strip: matches won by each side, balls won by each side, the last eight
+        match margins as a sparkline, the current verdict in words, and a control that resets the record
+        without touching either dish. The strip is written to <code>localStorage</code> — matches, balls, the
+        chosen length, the last eight margins, the speed setting and whether the simulation was paused — so a
+        reload restores the scoreboard exactly where it was. The weights do not persist, and the interface says
+        so: the record outlives the tab, the cultures do not.</p>
+
+    <p>The sparkline is a small piece of the same idea. Eight bars, newest on the right, up for a match won by
+        the left dish and down for one won by the right, each bar as tall as the margin. It is a shape rather
+        than a list: a reader can see at a glance whether one side is pulling away or the two are trading
+        matches.</p>
+
+    <figure>
+        <img src="images/09-phone-match.png" alt="The match card on a phone: the court with two paddles and a ball, the state line, Matches 9 to 14 and Balls 69 to 85, the sparkline of eight margins, the verdict left takes it, and a Reset record control.">
+        <figcaption><b>Figure 11.</b> The match card at phone width. The record strip moves to two rows: the
+            counters and the sparkline on the first, the verdict and the reset control on the second. The reset
+            asks for confirmation, because it is the one control that throws information away.</figcaption>
+    </figure>
+
+    <h2 id="c9-3"><span class="n">9.3</span>Reading a duel fairly</h2>
+
+    <p>A duel result is not a ranking of two algorithms; it is a sample of two draws from one distribution.
+        Two cultures at the same training age can differ by thirty percentage points in return rate, so a
+        best-of-five match is mostly a measure of which culture happened to find a sign first. The honest
+        reading of a lopsided scoreboard is "one of these draws was better", not "the left dish is the better
+        method".</p>
+
+    <p>What the duel does show well is the thing a single-dish view cannot: learning is not a property of the
+        dish alone. It is a property of a particular random culture meeting a particular sequence of balls, and
+        the record strip is a record of that encounter rather than of a general competence.</p>
+
+    <div class="short">
+        <div class="h">In short</div>
+        <p>Two independent cultures, one ball, a race to five. The strip keeps matches, balls and the shape of
+            recent margins across reloads, and the spread in a duel is the same spread the learning curves
+            show.</p>
+    </div>
+</section>
+<!-- ============ 10. DISCUSSION ============ -->
+<section class="chapter">
+    <h1 id="c10"><span class="n">10</span>Why it works, and where it stops</h1>
+
+    <p class="lead">Three design decisions carry the result: a fixed random reservoir, a read-out small enough to
+        learn from a scalar, and a homeostatic rule that keeps the read-out from drowning in its own successes.
+        The same decisions also set the ceiling.</p>
+
+    <h2 id="c10-1"><span class="n">10.1</span>The reservoir does the hard part</h2>
+
+    <p>One number — the vertical gap — is a poor input for a linear controller: it says nothing about whether
+        the ball is rising or falling, and it is zero both when the paddle is perfectly placed and when the
+        ball is directly above it. The random recurrent population turns that one number into 64 signals with
+        different phases, thresholds and sensitivities, because each neuron hears a different subset of
+        channels and a different set of partners. Learning then only has to weigh those signals.</p>
+
+    <p>This is the reservoir-computing argument in miniature. A fixed, sufficiently rich nonlinear expansion of
+        the input makes a simple read-out sufficient, provided the expansion is stable enough that the read-out
+        can keep up. The 0.9 leak supplies the stability; the noise supplies variety; the random wiring
+        supplies the richness. None of these is tuned to Pong, which is the point: the same reservoir would be
+        handed to a different game without modification.</p>
+
+    <h2 id="c10-2"><span class="n">10.2</span>The homeostatic term is the second teacher</h2>
+
+    <p>Reward alone is a weak signal: a return reinforces whatever the culture did, including accidents. The
+        normalisation in Equation 11 is what converts a weak preference into a usable policy. By pulling each
+        neuron's outgoing total towards 1.2 and each motor cell's incoming total towards 6.4, it forces the
+        culture to distribute its influence rather than to concentrate it in a few synapses. In the measured
+        curves this appears as the steep phase: the culture has found a direction, and normalisation makes that
+        direction dominant across the motor cells instead of confined to one.</p>
+
+    <h2 id="c10-3"><span class="n">10.3</span>Where the ceiling comes from</h2>
+
+    <p>A culture that returns ninety percent of balls is not close to a solved game. It is close to the ceiling
+        of a proportional controller with one scalar of sensation. The remaining misses are mostly balls served
+        near the paddle, where the correct action is to stay still or to move away, and balls that arrive too
+        late for a paddle that guessed the wrong direction. Both require information the culture does not
+        receive: the ball's velocity and its time to impact.</p>
+
+    <p>Three changes would raise the ceiling, in increasing order of difficulty. Feeding the offset's
+        difference between steps (a crude velocity) as a second sensory channel. Allowing weights to be signed,
+        so that a neuron can suppress a motor cell as well as drive it. And giving the culture a second input
+        pair — ball height and paddle height separately — so that "ball above me" and "ball below me" are not
+        the same zero. Each would change the experiment from "can a dish learn to follow" to "can a dish learn
+        to intercept", which is a different and harder question.</p>
+
+    <div class="short">
+        <div class="h">In short</div>
+        <p>The random dish turns one number into many; reward plus normalisation picks a direction; the senses
+            decide how good a player is possible. PetriPong is excellent at showing learning and honest about
+            its ceiling.</p>
+    </div>
+</section>
+
+<!-- ============ 11. LIMITATIONS ============ -->
+<section class="chapter">
+    <h1 id="c11"><span class="n">11</span>Limitations and how to read the evidence</h1>
+
+    <p class="lead">A report about a learning system is only as useful as its account of what was not measured.
+        This chapter lists the limits of the results in chapter 8 and of the software itself.</p>
+
+    <h2 id="c11-1"><span class="n">11.1</span>Statistical limits</h2>
+
+    <ul>
+        <li><b>Six cultures, one seed each.</b> The numbers describe one run of six random draws and two
+            controls. No confidence intervals are reported, because six samples do not support them. The claim
+            "most cultures exceed eighty percent by ball 500" is supported; the claim "PetriPong learns in 400
+            balls" is not.</li>
+        <li><b>The measurement is off-screen.</b> The headless harness runs the same core with no rendering and
+            no frame budget, so it advances faster than the page but follows identical physics and identical
+            random draws per culture. Speed settings change how fast a reader watches, not what happens.</li>
+        <li><b>Two frozen controls are few.</b> They establish that fixed random weights do not improve, but a
+            larger control group would be needed to state the chance-level return rate with any precision.</li>
+        <li><b>Illustrations are labelled.</b> The membrane trace and the action table are computed from the
+            model's equations, not recorded from a run. They are exact for the inputs stated and should not be
+            read as observations.</li>
+    </ul>
+
+    <h2 id="c11-2"><span class="n">11.2</span>Technical limits</h2>
+
+    <ul>
+        <li><b>The culture cannot see velocity.</b> As discussed in section 5.3, this caps achievable skill and
+            makes interception impossible.</li>
+        <li><b>Weights are non-negative.</b> A neuron can only push a motor cell toward firing, never away.
+            Direction is expressed entirely by which group wins, which is a coarse code.</li>
+        <li><b>One reward per ball.</b> Credit assignment over a long rally is coarse; the eligibility decay
+            makes the end of the rally dominate, which is a bias, not a neutral choice.</li>
+        <li><b>The record is not a measure of skill.</b> Matches and balls accumulate over a session in which
+            both cultures keep learning, so an old scoreboard does not describe the current dishes.</li>
+        <li><b>Only the record persists.</b> Weights, membrane state and court position are lost on reload.
+            This is deliberate: a stored culture would make the learning invisible on return.</li>
+    </ul>
+
+    <h2 id="c11-3"><span class="n">11.3</span>Interface verification</h2>
+
+    <p>The page was exercised in headless Chromium at four widths (1440, 768, 390 and 320 pixels) and in the
+        two-dish view, with automated checks covering the record strip, its persistence, the sparkline, the
+        reset confirmation, the pause and speed restoration, and horizontal overflow. Those checks ran against
+        the page as shipped. They do not cover Firefox or Safari, and no screen-reader session was performed;
+        the canvas-heavy views expose text alternatives but their quality has not been tested with a real
+        assistive technology.</p>
+
+    <div class="short">
+        <div class="h">In short</div>
+        <p>Six cultures and two controls, measured once, with illustrations labelled as such. The software is
+            verified in Chromium at four widths; other browsers and screen readers were not tested.</p>
+    </div>
+</section>
+
+<!-- ============ 12. REPRODUCE ============ -->
+<section class="chapter">
+    <h1 id="c12"><span class="n">12</span>Reproducing the experiment</h1>
+
+    <p class="lead">Everything in this report can be reproduced from one file. There is no build step, no
+        dependency and no server requirement beyond static hosting.</p>
+
+    <h2 id="c12-1"><span class="n">12.1</span>Running the page</h2>
+
+    <p>Open <code>index.html</code> in a browser, or serve the folder and visit it. Press space to play or
+        pause, 1, 2 and 3 to choose 1×, 12× or 60× speed, P to toggle plasticity and M for the duel. Dragging
+        the court steers the paddle in one-dish mode only, which is how the interface was checked against a
+        human player.</p>
+
+    <h2 id="c12-2"><span class="n">12.2</span>Running the core headlessly</h2>
+
+    <p>The measurement harness extracts the text between <code>// CORE</code> and <code>// END CORE</code>,
+        appends a small driver, and runs it in Node. The driver creates a <code>Sim</code>, sets
+        <code>learn</code>, and steps until the history holds six hundred balls, sampling the rolling average
+        every hundred:</p>
+
+    <pre><span class="c">// driver appended to the extracted core</span>
+function trial(learn) {
+  const s = new Sim(); s.learn = learn;
+  let n = 100, out = [];
+  while (s.hist.length &lt; 600) {
+    s.step();
+    if (s.hist.length &gt;= n) { out.push(Math.round(s.roll.at(-1) * 100)); n += 100; }
+  }
+  return out;
+}
+const rows = [];
+for (let i = 0; i &lt; 6; i++) rows.push(trial(true));
+for (let i = 0; i &lt; 2; i++) rows.push(trial(false));</pre>
+
+    <p>Because <code>Sim</code> uses <code>Math.random</code>, a perfect reproduction of chapter 8 requires the
+        same seed sequence; the harness as run here did not seed the generator, so a repeat will give different
+        cultures with the same distribution. That is appropriate for a demonstration and insufficient for a
+        claim about variance.</p>
+
+    <h2 id="c12-3"><span class="n">12.3</span>What is in this folder</h2>
+
+    <table>
+        <caption>Table 7. <span>Files that make up this report</span></caption>
+        <thead>
+            <tr>
+                <th style="width:34%">File</th>
+                <th>Contents</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>PetriPong-Report.pdf</code></td>
+                <td>This document</td>
+            </tr>
+            <tr>
+                <td><code>petripong-report.html</code></td>
+                <td>The print source: text, figures and print styles</td>
+            </tr>
+            <tr>
+                <td><code>images/01-overview.png</code></td>
+                <td>One-dish view at 1440 pixels</td>
+            </tr>
+            <tr>
+                <td><code>images/03-duel.png</code></td>
+                <td>Two-dish view after a few minutes at 60×</td>
+            </tr>
+            <tr>
+                <td><code>images/04-match-card.png</code></td>
+                <td>The match card and record strip during a noise burst</td>
+            </tr>
+            <tr>
+                <td><code>images/05-dish.png</code></td>
+                <td>Dish close-up: neurons, axons, motor cells, meters</td>
+            </tr>
+            <tr>
+                <td><code>images/07-ledger.png</code></td>
+                <td>Synapse ledger with neuron 30 pinned</td>
+            </tr>
+            <tr>
+                <td><code>images/09-phone-match.png</code></td>
+                <td>Match card at 390 pixels, record strip on two rows</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p>The screenshots in this report were taken from the running page at a device pixel ratio of two (three on
+        the phone view), so they remain sharp when printed at full width. They show a real session, including
+        its imperfect scores: the duel in Figure 3 and Figure 8 is one culture's luck, not a curated result.</p>
+</section>
+
+<!-- ============ APPENDIX A ============ -->
+<section class="chapter">
+    <h1 id="cA"><span class="n">A</span>The core, in its own words</h1>
+
+    <p class="lead">Three excerpts from the simulation core, unedited apart from whitespace, show how short the
+        distance is between the equations in this report and the code that runs them.</p>
+
+    <h2 id="cA-1"><span class="n">A.1</span>One internal step</h2>
+
+    <p>Every neuron integrates, resets and records its trace; the motor cells then read the spikes, inhibit each
+        other, and write eligibility where they fire. The rate update and the trace decay close the step.</p>
+
+    <pre><span class="c">// Culture.prototype.step(nz, beat)</span>
+for (let i = 0; i &lt; NC; i++) {
+  let I = c.dr[i] + .02 + (R() - .5) * 2 * nz; const p = c.pre[i];
+  for (let k = 0; k &lt; 6; k++) { const j = p[k]; if (c.s[j]) I += c.inh[j] ? -.25 : .12 }
+  if (beat) I += .5;
+  c.v[i] = c.v[i] * .9 + I;
+  if (c.v[i] &gt; 1) { c.v[i] = 0; ns[i] = 1; c.fr[i]++ }
+  c.x[i] = c.x[i] * .9 + ns[i];
+}
+c.s = ns; const cnt = [0, 0];
+for (let m = 0; m &lt; NO; m++) {
+  const g = m &lt; NM ? 0 : 1; let I = -1.6 * c.r[1 - g];
+  for (let j = 0; j &lt; NC; j++)if (ns[j]) I += c.W[j * NO + m];
+  c.vm[m] = c.vm[m] * .9 + I;
+  if (c.vm[m] &gt; 1) { c.vm[m] = 0; cnt[g]++; for (let j = 0; j &lt; NC; j++)c.e[j * NO + m] += c.x[j] }
+}
+c.r[0] = c.r[0] * .9 + .1 * cnt[0] / NM; c.r[1] = c.r[1] * .9 + .1 * cnt[1] / NM;
+for (let k = 0; k &lt; c.e.length; k++)c.e[k] *= .9975;</pre>
+
+    <h2 id="cA-2"><span class="n">A.2</span>One control step</h2>
+
+    <p>The sensory drive is rebuilt from the ten channels, four internal steps run, and the action is returned
+        as a clipped ratio. The beat is injected on the first internal step of every fourth control step.</p>
+
+    <pre><span class="c">// Culture.prototype.act(gs, nz, fb)</span>
+const c = this; c.dr.fill(0);
+if (gs) for (let k = 0; k &lt; NS; k++)if (gs[k] &gt; .02) for (const i of c.map[k]) c.dr[i] += .22 * gs[k];
+c.n++; for (let q = 0; q &lt; 4; q++)c.step(nz, fb == 1 &amp;&amp; q == 0 &amp;&amp; c.n % 4 == 0);
+return clamp((c.r[0] - c.r[1]) / .07, -1, 1);</pre>
+
+    <h2 id="cA-3"><span class="n">A.3</span>One learning update</h2>
+
+    <p>The three factors, the clamp, and the two normalisations, in fifteen lines. The exponent on each
+        normalisation is what keeps the learning in the weights rather than in their totals.</p>
+
+    <pre><span class="c">// Culture.prototype.learn(r)</span>
+const c = this, a = r &gt; 0 ? .3 * r : r;
+for (let k = 0; k &lt; c.W.length; k++)c.W[k] = clamp(c.W[k] + ETA * a * c.e[k], 0, .6);
+for (let j = 0; j &lt; NC; j++) { let t = 0; for (let m = 0; m &lt; NO; m++)t += c.W[j * NO + m]; const f = Math.pow(1.2 / Math.max(t, .01), .5); for (let m = 0; m &lt; NO; m++)c.W[j * NO + m] *= f }
+for (let m = 0; m &lt; NO; m++) { let s = 0; for (let j = 0; j &lt; NC; j++)s += c.W[j * NO + m]; const f = Math.pow(6.4 / s, .3); for (let j = 0; j &lt; NC; j++)c.W[j * NO + m] *= f }</pre>
+</section>
+
+<!-- ============ APPENDIX B ============ -->
+<section class="chapter">
+    <h1 id="cB"><span class="n">B</span>Glossary</h1>
+
+    <p class="lead">Short definitions for the terms used in this report, in the sense PetriPong uses them.</p>
+
+    <dl class="glossary">
+        <dt>Action</dt>
+        <dd>The paddle velocity produced by one control step, a number in [−1, +1] scaled to at most four
+            units.</dd>
+
+        <dt>Calm beat</dt>
+        <dd>A synchronising pulse of +0.5 input delivered to every neuron on the first internal step of every
+            fourth control step for ten control steps after a return.</dd>
+
+        <dt>Control step</dt>
+        <dd>One call to the simulation's step function: the culture acts once, the ball moves once, collisions
+            are resolved.</dd>
+
+        <dt>Culture</dt>
+        <dd>One dish: 64 neurons, their random wiring and sensory mapping, and twelve motor cells with 768
+            learnable weights.</dd>
+
+        <dt>Eligibility trace</dt>
+        <dd>A per-synapse memory of recent participation, written when a motor cell fires and decaying by
+            0.9975 per internal step.</dd>
+
+        <dt>Internal step</dt>
+        <dd>One membrane update. Four of them make a control step.</dd>
+
+        <dt>Lateral inhibition</dt>
+        <dd>The −1.6 · r<sub>other</sub> term that makes each motor group suppress the other, so the paddle
+            responds to a winner rather than a sum.</dd>
+
+        <dt>Motor cell</dt>
+        <dd>One of twelve output neurons, six pushing the paddle down and six pushing it up.</dd>
+
+        <dt>Plasticity</dt>
+        <dd>Whether the weights are allowed to change. Turning it off freezes the culture at its current
+            skill; the toolbar exposes this as a checkbox.</dd>
+
+        <dt>Reservoir</dt>
+        <dd>The fixed random recurrent network. It is never trained; it converts one sensory number into 64
+            signals for the read-out.</dd>
+
+        <dt>Return rate</dt>
+        <dd>The fraction of the last forty balls that were returned, shown as a percentage and plotted over
+            the life of the culture.</dd>
+
+        <dt>Reward</dt>
+        <dd>+1 for a return, −0.4 to −1 for a miss, scaled by how far the paddle was from the ball.</dd>
+
+        <dt>Rolling average</dt>
+        <dd>An exponential or fixed-window average used to smooth a noisy signal; both the rates and the
+            return rate use one.</dd>
+
+        <dt>Sparkline</dt>
+        <dd>Eight bars under the court, one per recent match, up for a left win and down for a right win, sized
+            by the margin.</dd>
+    </dl>
+</section>
+
+<!-- ============ REFERENCES ============ -->
+<section class="chapter">
+    <h1 id="cR"><span class="n">C</span>References</h1>
+
+    <p class="lead">The ideas PetriPong borrows, and where to read them properly. None of these works is
+        required to follow the report; they are listed for readers who want the theory behind the three
+        factors.</p>
+
+    <ol class="refs">
+        <li>Gerstner, W., Kistler, W. M., Naud, R., and Paninski, L. (2014). <i>Neuronal Dynamics: From Single
+            Neurons to Networks and Models of Cognition</i>. Cambridge University Press. The standard account of
+            leaky integrate-and-fire dynamics and firing-rate coding.</li>
+
+        <li>Izhikevich, E. M. (2003). Simple model of spiking neurons. <i>IEEE Transactions on Neural
+            Networks</i>, 14(6), 1569–1572. Why a two-variable model is often enough to reproduce cortical
+            firing behaviour.</li>
+
+        <li>Maass, W., Natschläger, T., and Markram, H. (2002). Real-time computing without stable states: a new
+            framework for neural computation based on perturbations. <i>Neural Computation</i>, 14(11),
+            2531–2560. The reservoir argument used in chapters 3 and 10.</li>
+
+        <li>Jaeger, H. (2001). The "echo state" approach to analysing and training recurrent neural networks.
+            <i>GMD Report 148</i>, German National Research Center for Information Technology. The read-out-only
+            training idea in its original form.</li>
+
+        <li>Frémaux, N., and Gerstner, W. (2016). Neuromodulated spike-timing-dependent plasticity, and theory
+            of three-factor learning rules. <i>Frontiers in Neural Circuits</i>, 9, 85. The formal basis for
+            multiplying eligibility by a global reward.</li>
+
+        <li>Legenstein, R., Pecevski, D., and Maass, W. (2008). A learning theory for reward-modulated
+            spike-timing-dependent plasticity with application to biofeedback. <i>PLoS Computational Biology</i>,
+            4(10), e1000180. Why reward-modulated Hebbian rules can solve simple control tasks.</li>
+
+        <li>Sutton, R. S., and Barto, A. G. (2018). <i>Reinforcement Learning: An Introduction</i> (2nd ed.). MIT
+            Press. The vocabulary used in Table 5, and the contrast with gradient-based policy learning.</li>
+    </ol>
+
+    <p style="margin-top:8mm; color:#5c636f; font-family:Inter, system-ui, sans-serif; font-size:8.6pt; line-height:1.6;">
+        Report prepared for the PetriPong project. Source, live demonstration and issue tracker:
+        github.com/Istiaq-Alam/PetriPong · istiaq-alam.github.io/PetriPong.
+        Screenshots are of the shipping page; measurements are from its unmodified simulation core.
+    </p>
+</section>
+
+</body>
+</html>

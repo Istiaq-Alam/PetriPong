@@ -20,5 +20,5 @@ Across two batches of 10 fresh cultures, every culture improved. In one batch 9 
 - **Dish panel:** it shows the neurons firing, with the two output bars below.
 - **Chart:** it tracks the rolling return rate.
 
-Live page: https://claude.ai/artifact/UgaASFGVvxxYuF8ZiTm6iL
+Live page: https://istiaq-alam.github.io/PetriPong/
 ~

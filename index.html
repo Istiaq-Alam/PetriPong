@@ -1632,6 +1632,7 @@
 
             const css = () => getComputedStyle(document.documentElement);
             const C = n => css().getPropertyValue(n).trim();
+            drawSpark();
 
             /* ---- layout of the dish ---- */
             const hash = i => {
@@ -1729,6 +1730,7 @@
                 dl.mw = dr.mw = dl.won = dr.won = 0;
                 duel.margins.length = 0;
                 duel.best = 0;
+                duel.rally = 0;
                 duel.mnote = 0;
                 duel.mnoteSide = null;
                 paintRecord();

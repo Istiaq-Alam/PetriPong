@@ -7,6 +7,9 @@ Synapses that led to calm are strengthened, those that led to noise are weakened
 In the two-dish mode there are two of these cultures, one behind each paddle, and
 they are trained at the same time in the same court.
 
+
+Live page: https://istiaq-alam.github.io/PetriPong/
+
 ---
 
 ## 1. What this project is
