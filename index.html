@@ -425,6 +425,12 @@
             gap: var(--s-2);
         }
 
+        /* a segment keeps its label on one line, so every button in a row is the
+           same height even when the toolbar wraps */
+        .seg button {
+            white-space: nowrap;
+        }
+
         button {
             min-height: var(--tap);
             min-width: 44px;
@@ -694,6 +700,44 @@
             font-size: 11px;
         }
 
+        /* the running record under the court: this match's points are above in
+           the head and in each dish, so these two pairs never reset */
+        .match-record {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: var(--s-2) var(--s-5);
+            padding: var(--s-3) var(--s-5) var(--s-4);
+            border-top: 1px solid var(--hairline);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .match-record .mr {
+            display: flex;
+            align-items: baseline;
+            gap: var(--s-2);
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .match-record .mr b {
+            color: var(--ink);
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .match-record .mr i {
+            font-style: normal;
+            color: var(--muted);
+        }
+
+        .match-record .mr-note {
+            margin-left: auto;
+            color: var(--muted);
+            font-size: 11px;
+            font-variant-numeric: normal;
+        }
+
         button[data-m].on,
         .seg.mini button.on {
             background: var(--secondary);
@@ -760,12 +804,17 @@
                 font-size: 15px;
             }
 
+            /* one control per row, except the two toggles, which share a row:
+               nothing is left stranded on a line of its own */
             .controls {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+                gap: var(--s-3);
                 padding: var(--s-4);
             }
 
-            .seg {
-                flex: 1 1 100%;
+            .controls .seg {
+                grid-column: 1 / -1;
             }
 
             .seg button {
@@ -774,12 +823,21 @@
 
             .play,
             .primary {
-                flex: 1 1 100%;
+                grid-column: 1 / -1;
                 margin-left: 0;
             }
 
+            /* the values say what they are, so the words only stay for readers */
             .group-label {
-                flex: 1 1 100%;
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                padding: 0;
+                margin: -1px;
+                overflow: hidden;
+                clip: rect(0 0 0 0);
+                white-space: nowrap;
+                border: 0;
             }
 
             .spacer {
@@ -964,6 +1022,15 @@
                         <span id="m-state">warming up</span>
                         <span>Best rally <b id="m-best">0</b></span>
                         <span id="m-lead">level</span>
+                    </div>
+                    <div class="match-record" aria-label="Match record">
+                        <span class="mr"><span>Matches</span><span class="sr-only">won, left</span><b
+                                id="rec-ml">0</b><i aria-hidden="true">&ndash;</i><b id="rec-mr">0</b><span
+                                class="sr-only">right</span></span>
+                        <span class="mr"><span>Balls</span><span class="sr-only">won, left</span><b
+                                id="rec-bl">0</b><i aria-hidden="true">&ndash;</i><b id="rec-br">0</b><span
+                                class="sr-only">right</span></span>
+                        <span class="mr-note" id="rec-note">first to 5 balls</span>
                     </div>
                 </section>
                 <section class="card chart-wrap" aria-labelledby="chart2-title">
@@ -1157,6 +1224,9 @@
 
             const $ = id => document.getElementById(id);
             const NCX = 8, NCY = 8, DW = 320, DH = 310, CW = 320, CH = 128;
+            /* a match is a race to this many balls; the running record counts
+               every match and every ball, the scores reset at each new match */
+            const MPTS = 5;
             const HW = 1180, HH = 160, LW = 1180, LH = 120;
 
             let mode = 1, speed = 12, paused = false, T = 0, chartHover = null, tick = 0;
@@ -1184,6 +1254,8 @@
                 this.rally = 0;
                 this.best = 0;
                 this.pts = 0;
+                this.won = 0;
+                this.mw = 0;
             }
 
             function resetSide(s) {
@@ -1201,6 +1273,8 @@
                 s.rally = 0;
                 s.best = 0;
                 s.pts = 0;
+                s.won = 0;
+                s.mw = 0;
             }
 
             const solo = new Side('the dish'), dl = new Side('left dish'), dr = new Side('right dish');
@@ -1231,7 +1305,8 @@
                 resetSide(dr);
                 const d = {
                     bx: W / 2, by: H / 2, vx: 0, vy: 0, py: H / 2, ry: H / 2,
-                    hold: 0, serveTo: -1, rally: 0, best: 0, flash: 0, type: 0, learn: true
+                    hold: 0, serveTo: -1, rally: 0, best: 0, flash: 0, type: 0, learn: true,
+                    mnote: 0, mnoteSide: null
                 };
                 serve(d, -1);
                 return d;
@@ -1284,6 +1359,16 @@
                 d.type = 2;
                 record(s, 0);
                 other.pts++;
+                other.won++;
+                /* first to MPTS takes the match: the record keeps it, the scores
+                   start again, and the strip says who closed it */
+                if (other.pts >= MPTS) {
+                    other.mw++;
+                    dl.pts = 0;
+                    dr.pts = 0;
+                    d.mnote = 150;
+                    d.mnoteSide = other === dl ? 'l' : 'r';
+                }
                 d.rally = 0;
                 d.hold = 60;
                 d.serveTo = s === dl ? -1 : 1;
@@ -1357,7 +1442,6 @@
             let hx = fit(hcv, HW, HH), lx = fit(lcv, LW, LH);
             let g2x = fit(g2cv, W, H), ddx = fit(dlcv, DW, DH), rdx = fit(drcv, DW, DH);
             let c2x = fit(c2cv, CW, CH);
-            let cw = ccv.clientWidth || CW, cw2 = c2cv.clientWidth || CW;
 
             function refit() {
                 gx = fit(gcv, W, H);
@@ -1369,8 +1453,6 @@
                 ddx = fit(dlcv, DW, DH);
                 rdx = fit(drcv, DW, DH);
                 c2x = fit(c2cv, CW, CH);
-                cw = ccv.clientWidth || CW;
-                cw2 = c2cv.clientWidth || CW;
             }
             window.addEventListener('resize', () => {
                 refit();
@@ -2069,12 +2151,12 @@
                     ctx.stroke();
 
                     if (s.label) {
-                        const y = clamp(Y(win[win.length - 1]) - 7, 11, h - 4);
+                        const y = clamp(Y(win[win.length - 1]) - 7, 12, h - 4);
                         ctx.globalAlpha = .95;
                         ctx.fillStyle = s.col;
                         ctx.font = '600 11px Inter, system-ui, sans-serif';
                         ctx.textAlign = s.at === 'end' ? 'right' : 'left';
-                        ctx.fillText(s.label, s.at === 'end' ? w - 2 : 2, y);
+                        ctx.fillText(s.label, s.at === 'end' ? w - 6 : 6, y);
                         ctx.textAlign = 'left';
                     }
 
@@ -2108,9 +2190,9 @@
 
             function drawCharts() {
                 if (mode === 1) {
-                    drawChart(cx, cw, [{ roll: sim.roll, col: C('--calm'), fill: true }], chartHover);
+                    drawChart(cx, CW, [{ roll: sim.roll, col: C('--calm'), fill: true }], chartHover);
                 } else {
-                    drawChart(c2x, cw2, [
+                    drawChart(c2x, CW, [
                         { roll: dl.roll, col: C('--calm'), label: 'left', at: 'start' },
                         { roll: dr.roll, col: C('--noise'), label: 'right', at: 'end' }
                     ], null);
