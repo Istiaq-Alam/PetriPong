@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>PetriPong: a dish of neurons learns Pong</title>
+    <meta name="description"
+        content="64 randomly wired neurons learn to return a ball. Hits send a calm beat that strengthens the synapses just used, misses send noise that weakens them.">
+    <meta name="theme-color" content="#141415">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23141415'/%3E%3Cpath d='M16 11V6M16 21v5M11 16H6M21 16h5' stroke='%2300b24b' stroke-width='2.5' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='4.5' fill='%2300b24b'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800&display=swap" rel="stylesheet">
+    <style>
+        /* ---- Tokens: see DESIGN.md ---- */
+        :root {
+            --canvas: #141415;
+            --surface: #2e3035;
+            --surface-2: #35383e;
+            --hairline: #2d2f33;
+            --ink: #f0f2f5;
+            --muted: #9aa1b1;
+            --primary: #00b24b;
+            --secondary: #0075ff;
+            --on-primary: #ffffff;
+
+            --r-md: 8px;
+            --r-lg: 10px;
+            --r-xl: 12px;
+            --r-card: 16px;
+            --r-full: 999px;
+
+            --s-1: 2px;
+            --s-2: 4px;
+            --s-3: 8px;
+            --s-4: 12px;
+            --s-5: 16px;
+            --s-6: 20px;
+            --s-7: 24px;
+            --s-8: 32px;
+
+            /* aliases the simulation reads from CSS */
+            --bg: var(--canvas);
+            --card: var(--surface);
+            --fg: var(--ink);
+            --mut: var(--muted);
+            --calm: var(--primary);
+            --noise: var(--secondary);
+            --spk: var(--ink);
+
+            --tap: 40px;
+            --ease: cubic-bezier(.22, 1, .36, 1);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0 auto;
+            max-width: 1180px;
+            padding: calc(var(--s-7) + env(safe-area-inset-top, 0px)) calc(var(--s-5) + env(safe-area-inset-right, 0px)) calc(var(--s-8) + env(safe-area-inset-bottom, 0px)) calc(var(--s-5) + env(safe-area-inset-left, 0px));
+            background: var(--canvas);
+            color: var(--ink);
+            font-family: Inter, system-ui, -apple-system, sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        h1,
+        h2,
+        h3,
+        p {
+            margin: 0;
+        }
+
+        h1,
+        h2,
+        h3 {
+            text-wrap: balance;
+        }
+
+        p {
+            text-wrap: pretty;
+        }
+
+        .skip {
+            position: absolute;
+            left: -9999px;
+            top: 8px;
+            z-index: 10;
+            padding: 10px 14px;
+            border-radius: var(--r-lg);
+            background: var(--surface-2);
+            color: var(--ink);
+            text-decoration: none;
+        }
+
+        .skip:focus {
+            left: 12px;
+        }
+
+        h1 {
+            font-size: 33px;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        h2 {
+            font-size: 20px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        h3 {
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        /* ---- Hero ---- */
+        .hero {
+            max-width: 72ch;
+            margin-bottom: var(--s-7);
+        }
+
+        .hero h1 {
+            margin-bottom: var(--s-4);
+        }
+
+        .hero .lead {
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1.55;
+        }
+
+        .hero .lead b {
+            color: var(--ink);
+            font-weight: 800;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--s-3) var(--s-5);
+            margin: var(--s-5) 0 0;
+            padding: 0;
+            list-style: none;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .legend li {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--s-2);
+        }
+
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: var(--r-full);
+            background: var(--ink);
+            flex: none;
+        }
+
+        .dot.calm {
+            background: var(--primary);
+        }
+
+        .dot.noise {
+            background: var(--secondary);
+        }
+
+        /* ---- Stage ---- */
+        .stage {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 320px;
+            gap: var(--s-4);
+            align-items: start;
+        }
+
+        .main-col {
+            display: grid;
+            gap: var(--s-4);
+            min-width: 0;
+        }
+
+        .card {
+            min-width: 0;
+            background: var(--surface);
+            border: 1px solid var(--hairline);
+            border-radius: var(--r-card);
+            overflow: hidden;
+        }
+
+        .card-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: var(--s-3);
+            padding: var(--s-4) var(--s-5) var(--s-3);
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .card-head .title {
+            color: var(--ink);
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            touch-action: manipulation;
+        }
+
+        .court canvas {
+            border-top: 1px solid var(--hairline);
+            touch-action: none;
+            cursor: grab;
+        }
+
+        .court canvas:active {
+            cursor: grabbing;
+        }
+
+        .side {
+            display: grid;
+            gap: var(--s-4);
+            min-width: 0;
+        }
+
+        /* ---- Brain card ---- */
+        .brain {
+            position: relative;
+        }
+
+        .brain canvas {
+            cursor: crosshair;
+        }
+
+        .tooltip {
+            position: absolute;
+            z-index: 3;
+            max-width: 210px;
+            padding: var(--s-3) var(--s-4);
+            border: 1px solid var(--hairline);
+            border-radius: var(--r-xl);
+            background: var(--surface-2);
+            color: var(--ink);
+            font-size: 12px;
+            line-height: 1.45;
+            pointer-events: none;
+            box-shadow: 0 8px 24px rgb(0 0 0 / .45);
+            opacity: 0;
+            transition: opacity .12s ease;
+        }
+
+        .tooltip.show {
+            opacity: 1;
+        }
+
+        .tooltip b {
+            font-weight: 800;
+        }
+
+        .tooltip .k {
+            color: var(--muted);
+        }
+
+        /* ---- Meters ---- */
+        .meters {
+            display: grid;
+            gap: var(--s-3);
+            padding: var(--s-4) var(--s-5);
+            border-top: 1px solid var(--hairline);
+        }
+
+        .meter {
+            display: grid;
+            grid-template-columns: 70px minmax(0, 1fr);
+            align-items: center;
+            gap: var(--s-3);
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .track {
+            height: 8px;
+            border-radius: var(--r-full);
+            background: color-mix(in srgb, var(--ink) 10%, transparent);
+            overflow: hidden;
+        }
+
+        .fill {
+            width: 100%;
+            height: 100%;
+            border-radius: var(--r-full);
+            background: var(--ink);
+            transform: scaleX(var(--v, 0));
+            transform-origin: left center;
+            transition: transform .12s linear;
+        }
+
+        /* ---- Synapse ledger ---- */
+        .ledger {
+            margin-top: var(--s-4);
+        }
+
+        .head-right {
+            display: flex;
+            align-items: center;
+            gap: var(--s-4);
+            font-size: 13px;
+        }
+
+        .ledger canvas {
+            border-top: 1px solid var(--hairline);
+            cursor: crosshair;
+        }
+
+        .clear {
+            min-height: 32px;
+            padding: 0 var(--s-3);
+            border-radius: var(--r-md);
+            background: transparent;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .clear:hover {
+            background: var(--surface-2);
+            color: var(--ink);
+        }
+
+        .clear[hidden],
+        .ladder-wrap[hidden] {
+            display: none;
+        }
+
+        .ladder-wrap {
+            border-top: 1px solid var(--hairline);
+        }
+
+        .ladder-note {
+            padding: var(--s-3) var(--s-5) 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        /* ---- Chips ---- */
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--s-2) var(--s-4);
+            padding: var(--s-4) var(--s-5) var(--s-5);
+            border-top: 1px solid var(--hairline);
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .chips b {
+            color: var(--ink);
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .state {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--s-2);
+        }
+
+        /* ---- Chart ---- */
+        .chart-wrap {
+            position: relative;
+        }
+
+        .caption {
+            padding: var(--s-3) var(--s-5) var(--s-4);
+            border-top: 1px solid var(--hairline);
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .keys {
+            padding: 0 var(--s-1);
+            border-top: 0;
+            line-height: 1.9;
+        }
+
+        /* ---- Controls ---- */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--s-3) var(--s-4);
+            padding: var(--s-4) var(--s-5);
+            background: var(--surface);
+            border: 1px solid var(--hairline);
+            border-radius: var(--r-card);
+        }
+
+        .group-label {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .seg {
+            display: flex;
+            gap: var(--s-2);
+        }
+
+        button {
+            min-height: var(--tap);
+            min-width: 44px;
+            padding: var(--s-3) var(--s-4);
+            border: 1px solid var(--hairline);
+            border-radius: var(--r-lg);
+            background: var(--surface);
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.3;
+            cursor: pointer;
+            transition: background-color .2s var(--ease), border-color .2s var(--ease), transform .1s var(--ease);
+        }
+
+        button:active,
+        .seg button:active {
+            transform: translateY(1px);
+        }
+
+        button:hover {
+            background: var(--surface-2);
+        }
+
+        button:focus-visible,
+        .toggle input:focus-visible {
+            outline: 2px solid var(--secondary);
+            outline-offset: 2px;
+        }
+
+        button[data-s].on {
+            background: var(--secondary);
+            border-color: var(--secondary);
+            color: var(--on-primary);
+        }
+
+        .primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: var(--on-primary);
+        }
+
+        .primary:hover {
+            background: color-mix(in srgb, #000 12%, var(--primary));
+        }
+
+        .play {
+            min-width: 92px;
+            background: var(--secondary);
+            border-color: var(--secondary);
+            color: var(--on-primary);
+        }
+
+        .play:hover {
+            background: color-mix(in srgb, #000 12%, var(--secondary));
+        }
+
+        .spacer {
+            margin-left: auto;
+        }
+
+        .toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--s-3);
+            min-height: var(--tap);
+            color: var(--muted);
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .toggle input {
+            width: 24px;
+            height: 24px;
+            margin: 0;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        kbd {
+            padding: 1px 5px;
+            border: 1px solid var(--hairline);
+            border-radius: var(--r-md);
+            background: var(--canvas);
+            color: var(--muted);
+            font: inherit;
+            font-size: 11px;
+        }
+
+        /* ---- Explanation ---- */
+        .explain {
+            margin-top: var(--s-8);
+        }
+
+        .explain>h2 {
+            margin-bottom: var(--s-3);
+        }
+
+        .explain>.sub {
+            max-width: 70ch;
+            margin-bottom: var(--s-6);
+            color: var(--muted);
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: var(--s-4);
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .steps li {
+            padding: var(--s-5);
+            background: var(--surface);
+            border: 1px solid var(--hairline);
+            border-radius: var(--r-card);
+        }
+
+        .steps .n {
+            display: block;
+            margin-bottom: var(--s-2);
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+        }
+
+        .steps h3 {
+            margin-bottom: var(--s-2);
+        }
+
+        .steps p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .steps p b {
+            color: var(--ink);
+            font-weight: 800;
+        }
+
+        .note {
+            max-width: 78ch;
+            margin-top: var(--s-5);
+            padding: var(--s-4) var(--s-5);
+            border-left: 2px solid var(--secondary);
+            border-radius: 0 var(--r-xl) var(--r-xl) 0;
+            background: color-mix(in srgb, var(--secondary) 10%, transparent);
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .note b {
+            color: var(--ink);
+            font-weight: 800;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        @media (max-width: 900px) {
+            .stage {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .side {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .side .card {
+                max-width: 420px;
+                width: 100%;
+                margin-inline: auto;
+            }
+        }
+
+        /* Under this width 64 columns are texture, not data: the matrix and the
+           ladder are not rendered, and pinning happens on the dish instead. */
+        @media (max-width: 700px) {
+            .ledger {
+                display: none;
+            }
+        }
+
+        @media (max-width: 640px) {
+            :root {
+                --tap: 44px;
+            }
+
+            body {
+                padding-left: calc(var(--s-4) + env(safe-area-inset-left, 0px));
+                padding-right: calc(var(--s-4) + env(safe-area-inset-right, 0px));
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .hero .lead {
+                font-size: 15px;
+            }
+
+            .controls {
+                padding: var(--s-4);
+            }
+
+            .seg {
+                flex: 1 1 100%;
+            }
+
+            .seg button {
+                flex: 1;
+            }
+
+            .play,
+            .primary {
+                flex: 1 1 100%;
+                margin-left: 0;
+            }
+
+            .group-label {
+                flex: 1 1 100%;
+            }
+
+            .spacer {
+                display: none;
+            }
+
+            .steps {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .clear {
+                min-height: 40px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            button,
+            .toggle input,
+            .tooltip,
+            .fill {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <a class="skip" href="#main">Skip to the simulation</a>
+
+    <header class="hero">
+        <h1>PetriPong</h1>
+        <p class="lead">A dish of <b>64 neurons</b>, wired completely at random, learns to return a ball. Nothing is
+            pre-trained: watch the mesh on the right thicken as the culture gets better at Pong. A hit earns a calm,
+            steady beat; a miss earns a burst of random noise. The synapses that were firing just before the beat are
+            strengthened, the ones firing before the noise are weakened, and that is the whole teacher.</p>
+        <ul class="legend">
+            <li><span class="dot calm" aria-hidden="true"></span>calm beat: a hit</li>
+            <li><span class="dot noise" aria-hidden="true"></span>noise burst: a miss</li>
+            <li><span class="dot" aria-hidden="true"></span>a neuron spiking</li>
+        </ul>
+    </header>
+
+    <main id="main">
+        <div class="stage">
+            <div class="main-col">
+                <section class="card court" aria-label="The game">
+                    <canvas id="g" role="img"
+                        aria-label="Pong court. A paddle on the left tracks the ball; the whole court flashes green during a calm beat after a hit, or shows blue static during a noise burst after a miss. Drag up and down on the court to steer the paddle yourself."></canvas>
+                </section>
+
+                <div class="controls">
+                    <button type="button" class="play" id="play">Pause</button>
+                    <span class="group-label" id="speed-label">Speed</span>
+                    <div class="seg" role="group" aria-labelledby="speed-label">
+                        <button type="button" data-s="1">1&times;</button>
+                        <button type="button" data-s="12" class="on">12&times;</button>
+                        <button type="button" data-s="60">60&times;</button>
+                    </div>
+                    <label class="toggle" for="lrn"><input type="checkbox" id="lrn" checked> Plasticity on</label>
+                    <label class="toggle" for="snd"><input type="checkbox" id="snd"> Sound</label>
+                    <span class="spacer"></span>
+                    <button type="button" class="primary" id="rst">New culture</button>
+                </div>
+                <p class="caption keys">
+                    <kbd>Space</kbd> play/pause &middot; <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> speed &middot;
+                    <kbd>P</kbd> plasticity &middot; <kbd>M</kbd> sound &middot; <kbd>R</kbd> new culture &middot; drag
+                    the court to steer
+                </p>
+            </div>
+
+            <div class="side">
+                <section class="card brain" aria-labelledby="dish-title">
+                    <div class="card-head">
+                        <span class="title" id="dish-title">The dish</span>
+                        <span id="dish-meta">64 neurons &middot; 12 motor cells</span>
+                    </div>
+                    <canvas id="d" role="img" tabindex="0"
+                        aria-label="A culture of 64 neurons drawn as cells with dendrites, the random wiring between them, and the axons that reach 12 motor neurons on the right. The axons brighten as the culture learns. Hover or arrow through the cells to inspect one; click or press Enter to pin it, and click it again to clear the pin."></canvas>
+                    <div class="meters">
+                        <div class="meter">
+                            <span>Push down</span>
+                            <div class="track">
+                                <div class="fill" id="bar0"></div>
+                            </div>
+                        </div>
+                        <div class="meter">
+                            <span>Push up</span>
+                            <div class="track">
+                                <div class="fill" id="bar1"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chips">
+                        <span class="state" id="r-state">warming up</span>
+                        <span>Return rate <b id="r-rate">0%</b></span>
+                        <span>Trials <b id="r-trials">0</b></span>
+                        <span>Best rally <b id="r-best">0</b></span>
+                    </div>
+                    <div class="tooltip" id="tip" role="status"></div>
+                </section>
+
+                <section class="card chart-wrap" aria-labelledby="chart-title">
+                    <div class="card-head">
+                        <span class="title" id="chart-title">Return rate</span>
+                        <span>40-trial average</span>
+                    </div>
+                    <canvas id="c" role="img"
+                        aria-label="Line chart of the 40-trial return rate over the life of this culture."></canvas>
+                    <div class="caption" id="chart-cap">Straight line is 50%. Hover to read a point.</div>
+                </section>
+            </div>
+        </div>
+
+        <section class="card ledger" aria-labelledby="w-title">
+            <div class="card-head">
+                <span class="title" id="w-title">Synapse weights</span>
+                <span class="head-right">
+                    <span id="w-meta">64 neurons &times; 12 motor cells</span>
+                    <button type="button" class="clear" id="unpin" hidden>Clear pin</button>
+                </span>
+            </div>
+            <canvas id="h" role="img"
+                aria-label="A matrix of every learned weight: 64 columns, one per neuron, and 12 rows, one per motor cell. The brightest cell in each column is that neuron's strongest synapse."></canvas>
+            <div class="caption" id="w-cap">Each column is a neuron, each row a motor cell, and the brightest cell in a column
+                is that neuron's strongest synapse. Hover to read one; click to pin its cell in the dish.</div>
+            <div class="ladder-wrap" id="lad-wrap" hidden>
+                <p class="ladder-note" id="lad-note">Pinned neuron</p>
+                <canvas id="lad" role="img"
+                    aria-label="Bar chart of one pinned neuron's 12 outgoing weights, the first six pushing the paddle down and the last six pushing it up."></canvas>
+            </div>
+        </section>
+
+        <section class="explain" id="learn" aria-labelledby="learn-title">
+            <h2 id="learn-title">DishPong and AI learning</h2>
+            <p class="sub">This is a very small, very honest reinforcement-learning setup. The culture has no idea what
+                Pong is, no memory of previous balls and no teacher except how the last ball felt. Everything it learns
+                it learns from that feeling.</p>
+            <ol class="steps">
+                <li>
+                    <span class="n">sense</span>
+                    <h3>It only sees a blur</h3>
+                    <p>The ball's height above or below the paddle is fed in as <b>10 soft channels</b>. Each channel
+                        nudges 8 random neurons, so the culture senses a smeared band, not a clean coordinate. That
+                        blur is the only view of the world it ever gets.</p>
+                </li>
+                <li>
+                    <span class="n">decide</span>
+                    <h3>Spikes are the vote</h3>
+                    <p>Neurons fire when their summed input crosses a threshold. Two pools of 6 motor neurons compete,
+                        one pulling the paddle up and one pulling it down, and the <b>difference in their firing
+                            rate</b> sets the paddle's speed. Watch the two bars under the dish.</p>
+                </li>
+                <li>
+                    <span class="n">feel</span>
+                    <h3>A hit and a miss feel different</h3>
+                    <p>A hit opens <b>40 steps of synchronized calm</b>. A miss opens <b>60 steps of loud noise</b>, and
+                        the plate stops sending input while it happens, so the paddle can no longer steer. The outcome
+                        arrives as a sensation, not as a score.</p>
+                </li>
+                <li>
+                    <span class="n">adapt</span>
+                    <h3>Synapses keep the score</h3>
+                    <p>Every synapse leaves a fading trace of what it just did. Calm <b>grows</b> those traces into
+                        weights, noise <b>shrinks</b> them, and the weights are clamped and renormalized so the dish
+                        stays balanced. Repeat for a few hundred balls and the mesh finds a paddle.</p>
+                </li>
+            </ol>
+            <p class="note"><b>Straight answer:</b> this is a simplified model, not a model of real neurons. The
+                experiment is the mapping, calm beat = reward and noise = punishment, borrowed from the real
+                "brain cells in a dish" work. The learning itself is a plain reward-modulated Hebbian rule, the same
+                idea behind modern policy-gradient methods, shrunk down until you can see every synapse.</p>
+        </section>
+    </main>
+
+    <script>const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), R = Math.random;
+        // CORE
+        const W = 600, H = 360, PH = 72, BR = 6, PX = 22, NS = 10, NC = 64, NM = 6, NO = 2 * NM, ETA = 1.5e-4;
+        function Culture() {
+            const c = this;
+            c.v = new Float32Array(NC); c.s = new Uint8Array(NC); c.x = new Float32Array(NC); c.dr = new Float32Array(NC); c.fr = new Float32Array(NC);
+            c.inh = Array.from({ length: NC }, () => R() < .2);
+            c.pre = Array.from({ length: NC }, () => Array.from({ length: 6 }, () => R() * NC | 0));
+            c.map = Array.from({ length: NS }, () => Array.from({ length: 8 }, () => R() * NC | 0));
+            c.W = new Float32Array(NC * NO).map(() => .07 + .07 * R());
+            c.e = new Float32Array(NC * NO); c.vm = new Float32Array(NO); c.r = [0, 0]; c.b = -.5; c.miss = .75; c.n = 0;
+        }
+        Culture.prototype.step = function (nz, beat) {
+            const c = this, ns = new Uint8Array(NC);
+            for (let i = 0; i < NC; i++) {
+                let I = c.dr[i] + .02 + (R() - .5) * 2 * nz; const p = c.pre[i];
+                for (let k = 0; k < 6; k++) { const j = p[k]; if (c.s[j]) I += c.inh[j] ? -.25 : .12 }
+                if (beat) I += .5;
+                c.v[i] = c.v[i] * .9 + I;
+                if (c.v[i] > 1) { c.v[i] = 0; ns[i] = 1; c.fr[i]++ }
+                c.x[i] = c.x[i] * .9 + ns[i];
+            }
+            c.s = ns; const cnt = [0, 0];
+            for (let m = 0; m < NO; m++) {
+                const g = m < NM ? 0 : 1; let I = -1.6 * c.r[1 - g];
+                for (let j = 0; j < NC; j++)if (ns[j]) I += c.W[j * NO + m];
+                c.vm[m] = c.vm[m] * .9 + I;
+                if (c.vm[m] > 1) { c.vm[m] = 0; cnt[g]++; for (let j = 0; j < NC; j++)c.e[j * NO + m] += c.x[j] }
+            }
+            c.r[0] = c.r[0] * .9 + .1 * cnt[0] / NM; c.r[1] = c.r[1] * .9 + .1 * cnt[1] / NM;
+            for (let k = 0; k < c.e.length; k++)c.e[k] *= .9975;
+        };
+        Culture.prototype.act = function (gs, nz, fb) {
+            const c = this; c.dr.fill(0);
+            if (gs) for (let k = 0; k < NS; k++)if (gs[k] > .02) for (const i of c.map[k]) c.dr[i] += .22 * gs[k];
+            c.n++; for (let q = 0; q < 4; q++)c.step(nz, fb == 1 && q == 0 && c.n % 4 == 0);
+            return clamp((c.r[0] - c.r[1]) / .07, -1, 1);
+        };
+        Culture.prototype.learn = function (r) {
+            const c = this, a = r > 0 ? .3 * r : r;
+            for (let k = 0; k < c.W.length; k++)c.W[k] = clamp(c.W[k] + ETA * a * c.e[k], 0, .6);
+            for (let j = 0; j < NC; j++) { let t = 0; for (let m = 0; m < NO; m++)t += c.W[j * NO + m]; const f = Math.pow(1.2 / Math.max(t, .01), .5); for (let m = 0; m < NO; m++)c.W[j * NO + m] *= f }
+            for (let m = 0; m < NO; m++) { let s = 0; for (let j = 0; j < NC; j++)s += c.W[j * NO + m]; const f = Math.pow(6.4 / s, .3); for (let j = 0; j < NC; j++)c.W[j * NO + m] *= f }
+        };
+        function Game() { this.py = H / 2; this.park(); this.serve() }
+        Game.prototype.park = function () { this.bx = W / 2; this.by = H / 2; this.vx = 0; this.vy = 0 };
+        Game.prototype.serve = function () { this.bx = W / 2; this.by = 40 + R() * (H - 80); this.vx = -3.2; this.vy = (R() - .5) * 4 };
+        Game.prototype.tick = function (vel) {
+            const g = this; g.py = clamp(g.py + vel * 4, PH / 2, H - PH / 2); g.bx += g.vx; g.by += g.vy;
+            if (g.by < BR || g.by > H - BR) { g.vy *= -1; g.by = clamp(g.by, BR, H - BR) }
+            if (g.bx > W - BR) g.vx = -Math.abs(g.vx);
+            if (g.vx < 0 && g.bx - BR <= PX + 5) {
+                const d = g.by - g.py;
+                if (Math.abs(d) <= PH / 2 + BR) { g.vx = Math.min(4.6, -g.vx * 1.04); g.vy = clamp(g.vy + d / PH * 2.2, -3.6, 3.6); g.bx = PX + 5 + BR; return { hit: 1 } }
+                if (g.bx < 0) return { dist: Math.abs(d) - PH / 2 };
+            }
+            return null;
+        };
+        function Sim() { const s = this; s.cu = new Culture(); s.g = new Game(); s.fb = 0; s.type = 0; s.frozen = false; s.learn = true; s.hist = []; s.roll = []; s.rally = 0; s.best = 0 }
+        Sim.prototype.step = function () {
+            const s = this, c = s.cu, g = s.g, fb = s.fb > 0 ? s.type : 0; let gs = null;
+            if (!fb) { const d = g.by - g.py; gs = []; for (let k = 0; k < NS; k++)gs.push(Math.exp(-(((d - (k - 4.5) * 44) / 22) ** 2))) }
+            const vel = c.act(gs, fb == 2 ? .6 : .03 + .06 * c.miss, fb);
+            if (s.fb > 0 && --s.fb == 0 && s.frozen) { s.frozen = false; g.serve() }
+            if (s.frozen) return;
+            const o = g.tick(vel); if (!o) return;
+            const hit = !!o.hit, r = hit ? 1 : -(.4 + .6 * Math.min(1, o.dist / 150));
+            if (s.learn) c.learn(r);
+            c.e.fill(0); c.miss = c.miss * .95 + .05 * (hit ? 0 : 1);
+            const h = s.hist; h.push(hit ? 1 : 0); const n = Math.min(40, h.length); let a = 0; for (let i = h.length - n; i < h.length; i++)a += h[i]; s.roll.push(a / n);
+            s.rally = hit ? s.rally + 1 : 0; s.best = Math.max(s.best, s.rally);
+            s.fb = hit ? 40 : 60; s.type = hit ? 1 : 2; if (!hit) { s.frozen = true; g.park() }
+        };
+        // END CORE</script>
+    <script>
+        /* ---- UI layer. Reads the culture, never touches the learning math. ---- */
+        (function () {
+            'use strict';
+
+            const $ = id => document.getElementById(id);
+            const NCX = 8, NCY = 8, DW = 320, DH = 310, CW = 320, CH = 128;
+            const HW = 1180, HH = 160, LW = 1180, LH = 120;
+
+            let sim = new Sim(), speed = 12, paused = false, T = 0, hovered = null, chartHover = null;
+            let pinned = null, heatHover = null, steering = false, steerY = null;
+            let pulses = [], resetAt = performance.now(), lastTrials = 0;
+            let soundOn = false, audio = null, lastTickAt = 0, noiseBuf = null;
+            const lastFr = new Int32Array(NC), E = new Float32Array(NC), rel = new Uint8Array(NC);
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+            /* ---- canvases, sized to the box and to the device pixel ratio ---- */
+            function fit(cv, lw, lh) {
+                const dpr = Math.min(2, window.devicePixelRatio || 1);
+                const cssW = cv.clientWidth || lw;
+                const scale = cssW / lw;
+                cv.width = Math.max(1, Math.round(cssW * dpr));
+                cv.height = Math.max(1, Math.round(cssW * lh / lw * dpr));
+                const ctx = cv.getContext('2d');
+                ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+                return ctx;
+            }
+
+            const gcv = $('g'), dcv = $('d'), ccv = $('c'), hcv = $('h'), lcv = $('lad');
+            let gx = fit(gcv, 600, 360), dx = fit(dcv, DW, DH), cx = fit(ccv, CW, CH);
+            let hx = fit(hcv, HW, HH), lx = fit(lcv, LW, LH);
+            let cw = CW;
+
+            function refit() {
+                gx = fit(gcv, 600, 360);
+                dx = fit(dcv, DW, DH);
+                cx = fit(ccv, CW, CH);
+                hx = fit(hcv, HW, HH);
+                lx = fit(lcv, LW, LH);
+                cw = ccv.clientWidth || CW;
+            }
+            window.addEventListener('resize', () => {
+                refit();
+                /* a resized canvas is blank until the next paint; repaint now so the
+                   ledger never flashes empty */
+                if (sim) { drawHeat(); drawLadder(); }
+            });
+
+            const css = () => getComputedStyle(document.documentElement);
+            const C = n => css().getPropertyValue(n).trim();
+
+            /* ---- layout of the dish ---- */
+            const hash = i => {
+                let h = Math.imul(i + 1, 2654435761) ^ 0x9e3779b9;
+                h = Math.imul(h ^ (h >>> 15), 2246822507);
+                return ((h >>> 8) & 0xffff) / 0xffff;
+            };
+            const P = [], M = [];
+            for (let i = 0; i < NC; i++) {
+                const col = i % NCX, row = (i / NCX) | 0;
+                P[i] = {
+                    x: 30 + col * 32 + (hash(i) - .5) * 9,
+                    y: 26 + row * 36 + (hash(i + 77) - .5) * 9
+                };
+            }
+            for (let m = 0; m < NO; m++) M[m] = { x: 292, y: 30 + m * 23 };
+
+            /* halo per neuron, precomputed so the mesh is stable frame to frame */
+            const HALO = P.map((p, i) => ({
+                a: hash(i + 11) * Math.PI * 2,
+                len: 7 + hash(i + 23) * 6,
+                a2: hash(i + 41) * Math.PI * 2,
+                len2: 5 + hash(i + 53) * 5
+            }));
+
+            /* ---- controls ---- */
+            const speeds = [...document.querySelectorAll('[data-s]')];
+            function setSpeed(v) {
+                speed = v;
+                speeds.forEach(b => {
+                    const on = +b.dataset.s === v;
+                    b.classList.toggle('on', on);
+                    b.setAttribute('aria-pressed', String(on));
+                });
+            }
+            speeds.forEach(b => b.addEventListener('click', () => setSpeed(+b.dataset.s)));
+            setSpeed(12);
+
+            function setPaused(v) {
+                paused = v;
+                $('play').textContent = v ? 'Play' : 'Pause';
+                $('play').setAttribute('aria-pressed', String(v));
+            }
+            $('play').addEventListener('click', () => setPaused(!paused));
+            $('lrn').addEventListener('change', e => { sim.learn = e.target.checked; });
+            $('snd').addEventListener('change', e => {
+                soundOn = e.target.checked;
+                if (soundOn) {
+                    const a = ensureAudio();
+                    if (a && a.state === 'suspended') a.resume();
+                }
+            });
+            $('rst').addEventListener('click', () => {
+                sim = new Sim();
+                sim.learn = $('lrn').checked;
+                hovered = null;
+                heatHover = null;
+                pulses = [];
+                lastFr.fill(0);
+                lastTrials = 0;
+                resetAt = performance.now();
+                $('tip').classList.remove('show');
+                setPin(null);
+                drawHeat();
+            });
+
+            window.addEventListener('keydown', e => {
+                if (e.metaKey || e.ctrlKey || e.altKey) return;
+                const t = e.target;
+                if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+                const k = e.key.toLowerCase();
+                if (k === ' ') { e.preventDefault(); setPaused(!paused); }
+                else if (k === '1') setSpeed(1);
+                else if (k === '2') setSpeed(12);
+                else if (k === '3') setSpeed(60);
+                else if (k === 'p') { $('lrn').checked = !$('lrn').checked; sim.learn = $('lrn').checked; }
+                else if (k === 'm') { const b = $('snd'); b.checked = !b.checked; b.dispatchEvent(new Event('change')); }
+                else if (k === 'r') $('rst').click();
+                else if (k === 'escape') { hovered = null; hideTip(); setPin(null); }
+            });
+
+            /* ---- inspect a neuron, then pin it ---- */
+            const tip = $('tip'), ladWrap = $('lad-wrap'), unpinBtn = $('unpin');
+
+            function toLogic(ev, cv, lw, lh) {
+                const r = cv.getBoundingClientRect();
+                return { x: (ev.clientX - r.left) / r.width * lw, y: (ev.clientY - r.top) / r.height * lh };
+            }
+            function nearest(p, rad) {
+                let best = null, bd = rad * rad;
+                for (let i = 0; i < NC; i++) {
+                    const d = (P[i].x - p.x) ** 2 + (P[i].y - p.y) ** 2;
+                    if (d < bd) { bd = d; best = i; }
+                }
+                return best;
+            }
+            function strongest(i) {
+                const c = sim.cu;
+                let w = -1, m = 0;
+                for (let k = 0; k < NO; k++) { const v = c.W[i * NO + k]; if (v > w) { w = v; m = k; } }
+                return { w: w, m: m };
+            }
+            const axName = m => m < NM ? 'push down' : 'push up';
+
+            function tipHTML(i) {
+                const c = sim.cu, s = strongest(i);
+                const act = Math.round(Math.min(1, c.x[i]) * 100);
+                return '<b>Neuron ' + i + '</b> &middot; ' + (c.inh[i] ? 'inhibitory' : 'excitatory') +
+                    '<br><span class="k">activity</span> <b>' + act + '%</b>' +
+                    '<br><span class="k">strongest axon</span> <b>' + axName(s.m) + '</b>' +
+                    '<br><span class="k">weight</span> <b>' + s.w.toFixed(2) + '</b>' +
+                    '<br><span class="k">' + Math.round(s.w / .6 * 100) + '% of max</span>';
+            }
+            function showTip(i, hostX, hostY) {
+                tip.innerHTML = tipHTML(i);
+                const host = dcv.parentElement.getBoundingClientRect();
+                tip.style.left = Math.min(host.width - 200, Math.max(8, hostX + 14)) + 'px';
+                tip.style.top = Math.max(8, hostY - 20) + 'px';
+                tip.classList.add('show');
+            }
+            const hideTip = () => tip.classList.remove('show');
+
+            /* pinning keeps one cell in focus and opens its weight ladder */
+            function setPin(i) {
+                pinned = i;
+                const on = i !== null;
+                ladWrap.hidden = !on;
+                unpinBtn.hidden = !on;
+                $('w-meta').textContent = on ? 'neuron ' + i + ' pinned' : '64 neurons \u00d7 12 motor cells';
+                if (on) {
+                    const c = sim.cu, s = strongest(i);
+                    $('lad-note').textContent = 'Neuron ' + i + ' \u00b7 ' + (c.inh[i] ? 'inhibitory' : 'excitatory') +
+                        ' \u00b7 12 outgoing weights, tallest ' + s.w.toFixed(2) + ' to ' + axName(s.m);
+                    requestAnimationFrame(refit);
+                }
+                drawHeat();
+            }
+            unpinBtn.addEventListener('click', () => setPin(null));
+
+            dcv.addEventListener('pointermove', ev => {
+                const p = toLogic(ev, dcv, DW, DH);
+                hovered = nearest(p, 14);
+                if (hovered === null) { hideTip(); return; }
+                const host = dcv.parentElement.getBoundingClientRect();
+                showTip(hovered, ev.clientX - host.left, ev.clientY - host.top);
+            });
+            dcv.addEventListener('pointerleave', () => { hovered = null; hideTip(); });
+            dcv.addEventListener('click', ev => {
+                const i = nearest(toLogic(ev, dcv, DW, DH), 18);
+                if (i !== null) setPin(pinned === i ? null : i);
+            });
+            dcv.addEventListener('keydown', ev => {
+                const k = ev.key;
+                if (k === 'Escape') { ev.stopPropagation(); hovered = null; hideTip(); setPin(null); return; }
+                let cur = pinned !== null ? pinned : hovered;
+                if (cur === null) cur = 0;
+                let col = cur % NCX, row = (cur / NCX) | 0;
+                if (k === 'ArrowRight') col = Math.min(NCX - 1, col + 1);
+                else if (k === 'ArrowLeft') col = Math.max(0, col - 1);
+                else if (k === 'ArrowDown') row = Math.min(NCY - 1, row + 1);
+                else if (k === 'ArrowUp') row = Math.max(0, row - 1);
+                else if (k === 'Enter' || k === ' ') {
+                    ev.preventDefault(); ev.stopPropagation();
+                    hovered = cur;
+                    setPin(cur);
+                    return;
+                } else return;
+                ev.preventDefault(); ev.stopPropagation();
+                hovered = row * NCX + col;
+                const host = dcv.parentElement.getBoundingClientRect(), r = dcv.getBoundingClientRect();
+                showTip(hovered, r.left - host.left + P[hovered].x / DW * r.width,
+                    r.top - host.top + P[hovered].y / DH * r.height);
+            });
+
+            /* ---- take the wheel: drag the court to steer by hand ---- */
+            function courtY(ev) {
+                const r = gcv.getBoundingClientRect();
+                return (ev.clientY - r.top) / r.height * H;
+            }
+            gcv.addEventListener('pointerdown', ev => {
+                steering = true;
+                steerY = courtY(ev);
+                if (gcv.setPointerCapture) gcv.setPointerCapture(ev.pointerId);
+                sim.g.py = clamp(steerY, PH / 2, H - PH / 2);
+            });
+            gcv.addEventListener('pointermove', ev => { if (steering) steerY = courtY(ev); });
+            ['pointerup', 'pointercancel', 'pointerleave'].forEach(t =>
+                gcv.addEventListener(t, () => { steering = false; steerY = null; }));
+
+            /* ---- hover the chart ---- */
+            const cap = $('chart-cap');
+            ccv.addEventListener('pointermove', ev => {
+                const r = ccv.getBoundingClientRect();
+                chartHover = { x: (ev.clientX - r.left) / r.width * CW, y: (ev.clientY - r.top) / r.height * CH };
+                const win = sim.roll.slice(-300);
+                const i = Math.round(chartHover.x / CW * Math.max(1, win.length - 1));
+                const v = win[i];
+                cap.textContent = v === undefined
+                    ? 'Straight line is 50%. Hover to read a point.'
+                    : 'Trial ' + (Math.max(0, sim.hist.length - win.length) + i + 1) + ' · return rate ' + Math.round(v * 100) + '%';
+            });
+            ccv.addEventListener('pointerleave', () => {
+                chartHover = null;
+                cap.textContent = 'Straight line is 50%. Hover to read a point.';
+            });
+
+            /* ---- read the synapse ledger ---- */
+            const wcap = $('w-cap'), wCapText = wcap.textContent;
+            function colAt(ev) {
+                const r = hcv.getBoundingClientRect();
+                return Math.max(0, Math.min(NC - 1, Math.floor((ev.clientX - r.left) / r.width * NC)));
+            }
+            function heatText(i) {
+                const c = sim.cu, s = strongest(i);
+                return 'Neuron ' + i + ' \u00b7 ' + (c.inh[i] ? 'inhibitory' : 'excitatory') +
+                    ' \u00b7 strongest axon ' + axName(s.m) + ' at ' + s.w.toFixed(2) +
+                    ' \u00b7 ' + (pinned === i ? 'pinned' : 'click to pin');
+            }
+            hcv.addEventListener('pointermove', ev => {
+                heatHover = colAt(ev);
+                wcap.textContent = heatText(heatHover);
+                drawHeat();
+            });
+            hcv.addEventListener('pointerleave', () => {
+                heatHover = null;
+                wcap.textContent = wCapText;
+                drawHeat();
+            });
+            hcv.addEventListener('click', ev => {
+                const i = colAt(ev);
+                setPin(pinned === i ? null : i);
+            });
+
+            /* ---- the synapse ledger: 64 columns x 12 rows of learned weight ---- */
+            function drawHeat() {
+                const c = sim.cu, ink = C('--ink'), muted = C('--mut');
+                const colW = HW / NC, rh = 8, g1 = 16, g2 = 92;
+                hx.clearRect(0, 0, HW, HH);
+                hx.font = '600 11px Inter, system-ui, sans-serif';
+
+                hx.fillStyle = muted;
+                hx.globalAlpha = .85;
+                hx.fillText('push down', 0, 10);
+                hx.fillText('push up', 0, 86);
+
+                /* one column per neuron, each scaled to its own strongest synapse */
+                hx.fillStyle = ink;
+                for (let i = 0; i < NC; i++) {
+                    const base = i * NO, x = i * colW;
+                    let mx = 0;
+                    for (let m = 0; m < NO; m++) mx = Math.max(mx, c.W[base + m]);
+                    for (let m = 0; m < NO; m++) {
+                        const k = mx > 0 ? c.W[base + m] / mx : 0;
+                        const y = (m < NM ? g1 : g2) + (m % NM) * rh;
+                        hx.globalAlpha = .06 + .62 * Math.pow(k, 1.6);
+                        hx.fillRect(x, y, colW - 1.2, rh - 2);
+                    }
+                }
+
+                hx.fillStyle = muted;
+                hx.globalAlpha = .6;
+                for (let i = 0; i < NC; i += 8) hx.fillText(i, i * colW, HH - 4);
+
+                /* the pinned column stays marked, the hovered one sits on top of it */
+                const box = (i, a, w) => {
+                    hx.globalAlpha = a;
+                    hx.strokeStyle = ink;
+                    hx.lineWidth = w;
+                    hx.strokeRect(i * colW - .5, g1 - 5.5, colW, g2 + NM * rh - g1 + 5);
+                };
+                if (heatHover !== null) {
+                    hx.globalAlpha = .09;
+                    hx.fillStyle = ink;
+                    hx.fillRect(heatHover * colW - 1, g1 - 5, colW + 1, g2 + NM * rh - g1 + 4);
+                }
+                if (pinned !== null) box(pinned, .85, 1.4);
+                if (heatHover !== null && heatHover !== pinned) box(heatHover, .45, 1);
+                hx.globalAlpha = 1;
+            }
+
+            /* ---- weight ladder for the pinned neuron ---- */
+            function drawLadder() {
+                const c = sim.cu, ink = C('--ink'), muted = C('--mut');
+                lx.clearRect(0, 0, LW, LH);
+                if (pinned === null) return;
+                const baseY = LH - 26, maxH = baseY - 16, gap = 10, gGap = 40, barW = 44;
+                const total = NO * barW + (NO - 1) * gap + gGap, x0 = (LW - total) / 2;
+                let best = -1, bm = 0;
+                for (let m = 0; m < NO; m++) {
+                    const v = c.W[pinned * NO + m];
+                    if (v > best) { best = v; bm = m; }
+                }
+                lx.font = '600 11px Inter, system-ui, sans-serif';
+                for (let m = 0; m < NO; m++) {
+                    const v = c.W[pinned * NO + m], bh = Math.max(2, v / .6 * maxH);
+                    const x = x0 + m * (barW + gap) + Math.floor(m / NM) * gGap;
+                    lx.globalAlpha = .28 + .62 * Math.min(1, v / .6);
+                    lx.fillStyle = ink;
+                    if (lx.roundRect) {
+                        lx.beginPath();
+                        lx.roundRect(x, baseY - bh, barW, bh, 3);
+                        lx.fill();
+                    } else lx.fillRect(x, baseY - bh, barW, bh);
+                    if (m === bm) {
+                        lx.globalAlpha = .95;
+                        lx.fillStyle = muted;
+                        lx.textAlign = 'center';
+                        lx.fillText(v.toFixed(2), x + barW / 2, baseY - bh - 8);
+                        lx.textAlign = 'left';
+                    }
+                }
+                /* the cap every weight is held under, for scale */
+                lx.globalAlpha = .18;
+                lx.fillStyle = muted;
+                lx.fillRect(x0, baseY - maxH, total, 1);
+                lx.globalAlpha = .55;
+                lx.textAlign = 'right';
+                lx.fillText('0.6 cap', x0 + total, baseY - maxH - 6);
+                lx.textAlign = 'left';
+                lx.globalAlpha = .22;
+                lx.fillStyle = ink;
+                lx.fillRect(x0, baseY, total, 1);
+                lx.globalAlpha = .8;
+                lx.fillStyle = muted;
+                lx.textAlign = 'center';
+                const halfW = NM * barW + (NM - 1) * gap;
+                lx.fillText('push down', x0 + halfW / 2, LH - 8);
+                lx.fillText('push up', x0 + halfW + gGap + halfW / 2, LH - 8);
+                lx.textAlign = 'left';
+                lx.globalAlpha = 1;
+            }
+
+            /* ---- drawing ---- */
+            function drawCourt() {
+                const c = sim.cu, g = sim.g;
+                gx.fillStyle = C('--card');
+                gx.fillRect(0, 0, 600, 360);
+
+                if (sim.fb > 0) {
+                    const col = sim.type === 1 ? C('--calm') : C('--noise');
+                    gx.fillStyle = col;
+                    if (sim.type === 1) {
+                        gx.globalAlpha = .10 + .08 * Math.sin(T / 2.5);
+                        gx.fillRect(0, 0, 600, 360);
+                    } else {
+                        for (let i = 0; i < 60; i++) {
+                            gx.globalAlpha = .12 + .10 * hash((T + i * 7) | 0);
+                            gx.fillRect(hash(T + i) * 600, hash(T + i + 101) * 360, 2, 12);
+                        }
+                    }
+                    gx.globalAlpha = 1;
+                }
+
+                /* baseline */
+                gx.globalAlpha = .08;
+                gx.fillStyle = C('--fg');
+                gx.fillRect(0, 180, 600, 1);
+                gx.globalAlpha = 1;
+
+                /* paddle */
+                gx.fillStyle = C('--fg');
+                gx.fillRect(17, g.py - 36, 10, 72);
+
+                /* ball */
+                gx.fillStyle = C('--spk');
+                gx.beginPath();
+                gx.arc(g.bx, g.by, 6, 0, 7);
+                gx.fill();
+            }
+
+            function drawBrain() {
+                const c = sim.cu, cssv = css();
+                const ink = cssv.getPropertyValue('--ink').trim();
+                const muted = cssv.getPropertyValue('--muted').trim();
+                const calm = cssv.getPropertyValue('--primary').trim();
+                const noise = cssv.getPropertyValue('--secondary').trim();
+                const fb = sim.fb > 0 ? sim.type : 0;
+                const age = performance.now() - resetAt;
+
+                /* a new culture arrives cell by cell, then the motor pool joins;
+                   with reduced motion it is simply there */
+                const grow = !reduceMotion.matches;
+                for (let i = 0; i < NC; i++) {
+                    const g0 = grow ? clamp((age - i * 7) / 420, 0, 1) : 1;
+                    E[i] = g0 * g0 * (3 - 2 * g0);
+                }
+                const eg = grow ? clamp((age - 260) / 500, 0, 1) : 1;
+
+                /* a pinned cell fades everything that is not one of its inputs */
+                rel.fill(0);
+                if (pinned !== null) {
+                    rel[pinned] = 1;
+                    const pre = c.pre[pinned];
+                    for (let k = 0; k < 6; k++) rel[pre[k]] = 1;
+                }
+                const fade = i => pinned === null || rel[i] ? 1 : .18;
+
+                dx.clearRect(0, 0, DW, DH);
+
+                /* the dish itself: a faint well around the culture only, so the
+                   motor pool reads as wiring that leaves the dish */
+                dx.globalAlpha = .07 * eg;
+                dx.strokeStyle = ink;
+                dx.lineWidth = 1;
+                dx.beginPath();
+                if (dx.roundRect) dx.roundRect(8, 6, 274, 298, 22);
+                else dx.rect(8, 6, 274, 298);
+                dx.stroke();
+
+                /* the random recurrent wiring: each cell's own inputs */
+                dx.strokeStyle = muted;
+                dx.lineWidth = 1;
+                for (let i = 0; i < NC; i++) {
+                    const a = P[i], pre = c.pre[i];
+                    for (let k = 0; k < 6; k++) {
+                        const j = pre[k];
+                        if (j === i || E[i] * E[j] < .02) continue;
+                        const b = P[j];
+                        dx.globalAlpha = (.04 + .16 * Math.min(1, c.x[j])) * E[i] * E[j] * fade(i);
+                        dx.beginPath();
+                        dx.moveTo(b.x, b.y);
+                        dx.lineTo(a.x, a.y);
+                        dx.stroke();
+                    }
+                }
+
+                /* dendrites: short branches that make each cell read as a cell */
+                dx.strokeStyle = muted;
+                for (let i = 0; i < NC; i++) {
+                    const p = P[i], h = HALO[i], act = Math.min(1, c.x[i]);
+                    if (E[i] < .02) continue;
+                    const dl = .45 + .55 * E[i];
+                    dx.globalAlpha = (.25 + .5 * act) * E[i] * fade(i);
+                    dx.lineWidth = 1.1;
+                    dx.beginPath();
+                    dx.moveTo(p.x, p.y);
+                    dx.lineTo(p.x + Math.cos(h.a) * h.len * dl, p.y + Math.sin(h.a) * h.len * dl);
+                    dx.stroke();
+                    dx.beginPath();
+                    dx.moveTo(p.x, p.y);
+                    dx.lineTo(p.x + Math.cos(h.a2) * h.len2 * dl, p.y + Math.sin(h.a2) * h.len2 * dl);
+                    dx.stroke();
+                }
+
+                /* axons to the motor pool, thickness = learned weight. The pinned
+                   cell shows all twelve of its outputs; everyone else the strongest. */
+                dx.strokeStyle = calm;
+                for (let i = 0; i < NC; i++) {
+                    const a = P[i], vis = fade(i) * E[i] * eg;
+                    let bw = -1, bm = 0;
+                    for (let m = 0; m < NO; m++) {
+                        const w = c.W[i * NO + m];
+                        if (w > bw) { bw = w; bm = m; }
+                    }
+                    const all = pinned === i, list = all ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : [bm];
+                    for (let q = 0; q < list.length; q++) {
+                        const m = list[q], b = M[m], k = Math.min(1, c.W[i * NO + m] / .6);
+                        dx.globalAlpha = Math.min(1, (.10 + .55 * k) * (all ? 2.1 : 1)) * vis;
+                        dx.lineWidth = (.5 + 1.8 * k) * (all ? 1.4 : 1);
+                        dx.beginPath();
+                        dx.moveTo(a.x, a.y);
+                        dx.quadraticCurveTo((a.x + b.x) / 2, (a.y + b.y) / 2 - 8, b.x, b.y);
+                        dx.stroke();
+                    }
+                }
+
+                /* a spike on the wire it actually uses */
+                for (let q = 0; q < pulses.length; q++) {
+                    const s = pulses[q], a = P[s.i], b = M[s.m];
+                    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 - 8;
+                    const base = .2 + .6 * s.k;
+                    for (let k = 3; k >= 0; k--) {
+                        const t = s.t - k * .07;
+                        if (t <= 0 || t > 1) continue;
+                        const u = 1 - t;
+                        const x = u * u * a.x + 2 * u * t * mx + t * t * b.x;
+                        const y = u * u * a.y + 2 * u * t * my + t * t * b.y;
+                        dx.globalAlpha = base * (1 - k / 4) * (1 - Math.max(0, t - .8) / .2 * .7);
+                        dx.fillStyle = calm;
+                        dx.beginPath();
+                        dx.arc(x, y, (2.6 - k * .45) * (.7 + .5 * s.k), 0, 7);
+                        dx.fill();
+                    }
+                }
+
+                /* somas */
+                for (let i = 0; i < NC; i++) {
+                    if (E[i] < .02) continue;
+                    const p = P[i], act = Math.min(1, c.x[i]);
+                    const r = (2.6 + 3.2 * act) * (.35 + .65 * E[i]);
+                    const col = fb === 1 ? calm : fb === 2 ? noise : ink;
+                    dx.lineWidth = 1.6;
+                    dx.beginPath();
+                    dx.arc(p.x, p.y, r, 0, 7);
+                    if (c.inh[i]) {
+                        dx.globalAlpha = .95 * E[i] * fade(i);
+                        dx.strokeStyle = col;
+                        dx.stroke();
+                    } else {
+                        dx.globalAlpha = (.35 + .65 * act) * E[i] * fade(i);
+                        dx.fillStyle = col;
+                        dx.fill();
+                    }
+                    if (pinned === i) {
+                        dx.globalAlpha = 1;
+                        dx.strokeStyle = ink;
+                        dx.lineWidth = 1.2;
+                        dx.beginPath();
+                        dx.arc(p.x, p.y, r + 4, 0, 7);
+                        dx.stroke();
+                        dx.globalAlpha = .3;
+                        dx.beginPath();
+                        dx.arc(p.x, p.y, r + 8, 0, 7);
+                        dx.stroke();
+                    }
+                }
+
+                /* the six cells that feed the pinned one, ringed so the wiring reads */
+                if (pinned !== null && E[pinned] > .3) {
+                    const pre = c.pre[pinned];
+                    dx.strokeStyle = muted;
+                    dx.lineWidth = 1;
+                    dx.globalAlpha = .55;
+                    for (let k = 0; k < 6; k++) {
+                        const p = P[pre[k]];
+                        if (pre[k] === pinned) continue;
+                        dx.beginPath();
+                        dx.arc(p.x, p.y, 7.5, 0, 7);
+                        dx.stroke();
+                    }
+                }
+
+                /* motor pool */
+                for (let m = 0; m < NO; m++) {
+                    const b = M[m], v = Math.max(0, Math.min(1, c.vm[m]));
+                    const r = (4.5 + 4.5 * v) * (.5 + .5 * eg);
+                    dx.globalAlpha = (.4 + .6 * v) * eg;
+                    dx.fillStyle = m < NM ? ink : muted;
+                    dx.beginPath();
+                    dx.arc(b.x, b.y, r, 0, 7);
+                    dx.fill();
+                }
+
+                /* hovered cell, drawn last so it sits on top */
+                if (hovered !== null && hovered !== pinned) {
+                    const p = P[hovered];
+                    dx.globalAlpha = 1;
+                    dx.strokeStyle = ink;
+                    dx.lineWidth = 1.5;
+                    dx.beginPath();
+                    dx.arc(p.x, p.y, 12, 0, 7);
+                    dx.stroke();
+                }
+                dx.globalAlpha = 1;
+            }
+
+            function drawChart() {
+                const w = cw, h = CH;
+                cx.clearRect(0, 0, CW, CH);
+
+                /* 50% reference */
+                cx.strokeStyle = C('--mut');
+                cx.globalAlpha = .35;
+                cx.lineWidth = 1;
+                cx.setLineDash([3, 4]);
+                cx.beginPath();
+                cx.moveTo(0, h * .5);
+                cx.lineTo(w, h * .5);
+                cx.stroke();
+                cx.setLineDash([]);
+
+                const win = sim.roll.slice(-300);
+                if (win.length > 1) {
+                    /* fill under the curve */
+                    const X = i => i * w / Math.max(1, win.length - 1);
+                    const Y = v => h - 6 - v * (h - 12);
+                    cx.globalAlpha = .14;
+                    cx.fillStyle = C('--calm');
+                    cx.beginPath();
+                    cx.moveTo(X(0), h);
+                    win.forEach((v, i) => cx.lineTo(X(i), Y(v)));
+                    cx.lineTo(X(win.length - 1), h);
+                    cx.closePath();
+                    cx.fill();
+
+                    cx.globalAlpha = 1;
+                    cx.strokeStyle = C('--calm');
+                    cx.lineWidth = 2;
+                    cx.lineJoin = 'round';
+                    cx.beginPath();
+                    win.forEach((v, i) => i ? cx.lineTo(X(i), Y(v)) : cx.moveTo(X(i), Y(v)));
+                    cx.stroke();
+
+                    if (chartHover) {
+                        const i = Math.round(chartHover.x / w * (win.length - 1));
+                        if (win[i] !== undefined) {
+                            cx.globalAlpha = .5;
+                            cx.strokeStyle = C('--fg');
+                            cx.lineWidth = 1;
+                            cx.beginPath();
+                            cx.moveTo(X(i), 0);
+                            cx.lineTo(X(i), h);
+                            cx.stroke();
+                            cx.globalAlpha = 1;
+                            cx.fillStyle = C('--fg');
+                            cx.beginPath();
+                            cx.arc(X(i), Y(win[i]), 3, 0, 7);
+                            cx.fill();
+                        }
+                    }
+                } else {
+                    cx.globalAlpha = .5;
+                    cx.fillStyle = C('--mut');
+                    cx.font = '600 12px Inter, system-ui, sans-serif';
+                    cx.fillText('waiting for the first ball', 2, h * .5 - 10);
+                }
+                cx.globalAlpha = 1;
+            }
+
+            /* a firing cell's spike, travelling down the axon it actually uses */
+            function spawnPulses() {
+                if (paused || pulses.length > 90) return;
+                const c = sim.cu;
+                let budget = 6, spawned = 0;
+                for (let i = 0; i < NC && budget > 0; i++) {
+                    const f = c.fr[i];
+                    if (f <= lastFr[i]) continue;
+                    lastFr[i] = f;
+                    const s = strongest(i);
+                    if (s.w < .16) continue;
+                    pulses.push({ i: i, m: s.m, k: Math.min(1, s.w / .6), t: 0 });
+                    budget--;
+                    spawned++;
+                }
+                const now = performance.now();
+                if (spawned && soundOn && now - lastTickAt > 150) {
+                    lastTickAt = now;
+                    sound('tick');
+                }
+            }
+
+            /* ---- sound: silent until the reader asks for it ---- */
+            function ensureAudio() {
+                if (audio) return audio;
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return null;
+                audio = new AC();
+                return audio;
+            }
+            function sound(kind) {
+                if (!soundOn) return;
+                const a = ensureAudio();
+                if (!a) return;
+                if (a.state === 'suspended') a.resume();
+                const t = a.currentTime, g = a.createGain();
+                g.connect(a.destination);
+                if (kind === 'tick') {
+                    const o = a.createOscillator();
+                    o.type = 'triangle';
+                    o.frequency.value = 1400;
+                    g.gain.setValueAtTime(.014, t);
+                    g.gain.exponentialRampToValueAtTime(.0005, t + .05);
+                    o.connect(g);
+                    o.start(t);
+                    o.stop(t + .06);
+                } else if (kind === 'beat') {
+                    const o = a.createOscillator();
+                    o.type = 'sine';
+                    o.frequency.value = 118;
+                    g.gain.setValueAtTime(.0001, t);
+                    g.gain.exponentialRampToValueAtTime(.09, t + .02);
+                    g.gain.exponentialRampToValueAtTime(.0008, t + .42);
+                    o.connect(g);
+                    o.start(t);
+                    o.stop(t + .45);
+                } else {
+                    if (!noiseBuf || noiseBuf.sampleRate !== a.sampleRate) {
+                        noiseBuf = a.createBuffer(1, Math.floor(a.sampleRate * .4), a.sampleRate);
+                        const d = noiseBuf.getChannelData(0);
+                        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+                    }
+                    const s = a.createBufferSource(), bp = a.createBiquadFilter();
+                    s.buffer = noiseBuf;
+                    bp.type = 'bandpass';
+                    bp.frequency.value = 850;
+                    bp.Q.value = .8;
+                    g.gain.setValueAtTime(.0001, t);
+                    g.gain.exponentialRampToValueAtTime(.07, t + .01);
+                    g.gain.exponentialRampToValueAtTime(.0008, t + .34);
+                    s.connect(bp);
+                    bp.connect(g);
+                    s.start(t);
+                    s.stop(t + .38);
+                }
+            }
+            function checkAudio() {
+                const n = sim.hist.length;
+                if (n !== lastTrials) {
+                    if (n > lastTrials && n && soundOn) sound(sim.hist[n - 1] ? 'beat' : 'burst');
+                    lastTrials = n;
+                }
+            }
+
+            let tick = 0;
+            function updateReadout() {
+                const c = sim.cu, n = sim.hist.length, h = sim.roll[n - 1] || 0;
+                $('r-rate').textContent = (n ? Math.round(h * 100) : 0) + '%';
+                $('r-trials').textContent = n;
+                $('r-best').textContent = sim.best;
+                const st = $('r-state');
+                st.textContent = paused ? 'paused' : sim.fb > 0 ? (sim.type === 1 ? 'calm beat' : 'noise burst') : 'playing';
+                st.style.color = paused ? C('--muted') : sim.fb > 0 ? (sim.type === 1 ? C('--primary') : C('--secondary')) : C('--muted');
+                $('bar0').style.setProperty('--v', Math.min(1, c.r[0] * 4).toFixed(3));
+                $('bar1').style.setProperty('--v', Math.min(1, c.r[1] * 4).toFixed(3));
+            }
+
+            function draw() {
+                T++;
+                for (let q = pulses.length - 1; q >= 0; q--) {
+                    pulses[q].t += .055;
+                    if (pulses[q].t > 1.06) pulses.splice(q, 1);
+                }
+                drawCourt();
+                drawBrain();
+                drawChart();
+                if (++tick % 4 === 0) {
+                    updateReadout();
+                    drawHeat();
+                    if (pinned !== null) drawLadder();
+                }
+            }
+
+            function frame() {
+                if (!paused) for (let i = 0; i < speed; i++) sim.step();
+                if (steering && steerY !== null) sim.g.py = clamp(steerY, PH / 2, H - PH / 2);
+                spawnPulses();
+                checkAudio();
+                draw();
+                requestAnimationFrame(frame);
+            }
+
+            /* the canvas box changes on resize; re-fit once fonts settle too */
+            window.addEventListener('load', refit);
+            if (window.ResizeObserver) new ResizeObserver(refit).observe(gcv);
+            setPaused(false);
+            updateReadout();
+            frame();
+        })();
+    </script>
+</body>
+
+</html>
