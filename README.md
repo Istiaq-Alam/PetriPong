@@ -2,6 +2,8 @@
 
 *Two dishes of 64 spiking neurons learn to play Pong against each other.*
 
+![A dish of 64 neurons drawn as a network, with one lit green signal path through it, beside the title "A dish of 64 neurons learns to play Pong"](assets/og-image.png)
+
 Every hit earns a calm, steady beat; every miss earns a burst of random noise.
 Synapses that led to calm are strengthened, those that led to noise are weakened.
 In the two-dish mode there are two of these cultures, one behind each paddle, and
