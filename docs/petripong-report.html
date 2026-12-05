@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>PetriPong — How Sixty-Four Neurons Learn to Play Pong</title>
-<meta name="author" content="PetriPong project">
+<meta name="author" content="Istiak Alam">
 <meta name="description" content="A technical report on PetriPong: a spiking neural culture learning Pong through reward-modulated Hebbian plasticity.">
 <style>
     :root {
@@ -36,11 +36,13 @@
         max-width: 172mm;
         color: var(--ink);
         background: var(--paper);
-        font-family: "EB Garamond", "Bitstream Charter", Georgia, serif;
-        font-size: 10.9pt;
-        line-height: 1.56;
+        font-family: "Times New Roman", Tinos, "Liberation Serif", serif;
+        font-size: 11.4pt;
+        line-height: 1.46;
         hyphens: auto;
         -webkit-hyphens: auto;
+        font-kerning: normal;
+        font-variant-ligatures: common-ligatures;
     }
 
     /* ---------- cover ---------- */
@@ -56,7 +58,7 @@
         display: flex;
         justify-content: space-between;
         align-items: baseline;
-        font-family: Inter, system-ui, sans-serif;
+        font-family: "Times New Roman", Tinos, "Liberation Serif", serif;
         font-size: 8.4pt;
         font-weight: 600;
         letter-spacing: .08em;
@@ -71,20 +73,20 @@
     }
 
     .cover h1 {
-        font-family: Inter, system-ui, sans-serif;
-        font-size: 33pt;
-        font-weight: 800;
-        line-height: 1.06;
-        letter-spacing: -.02em;
+        font-family: "Times New Roman", Tinos, "Liberation Serif", serif;
+        font-size: 34pt;
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: -.005em;
         margin: 0 0 6mm;
-        max-width: 150mm;
+        max-width: 152mm;
     }
 
     .cover .sub {
-        font-size: 14.6pt;
-        line-height: 1.42;
+        font-size: 14pt;
+        line-height: 1.45;
         color: var(--muted);
-        max-width: 132mm;
+        max-width: 134mm;
         margin: 0 0 12mm;
     }
 
@@ -99,7 +101,7 @@
         display: grid;
         grid-template-columns: 30mm 1fr;
         gap: 2mm 0;
-        font-family: Inter, system-ui, sans-serif;
+        font-family: "Times New Roman", Tinos, "Liberation Serif", serif;
         font-size: 9pt;
         line-height: 1.55;
         margin-top: auto;
@@ -121,6 +123,14 @@
         color: var(--ink);
     }
 
+    .cover .meta a {
+        color: inherit;
+        text-decoration: underline;
+        text-decoration-color: #bfc4cc;
+        text-decoration-thickness: .6px;
+        text-underline-offset: 2px;
+    }
+
     /* ---------- front matter ---------- */
 
     .front {
@@ -128,12 +138,12 @@
     }
 
     .front h2 {
-        font-family: Inter, system-ui, sans-serif;
-        font-size: 12pt;
-        font-weight: 600;
-        letter-spacing: .06em;
+        font-family: "Times New Roman", Tinos, "Liberation Serif", serif;
+        font-size: 12.5pt;
+        font-weight: 700;
+        letter-spacing: .12em;
         text-transform: uppercase;
-        color: var(--soft);
+        color: var(--muted);
         margin: 0 0 4mm;
     }
 
@@ -142,8 +152,8 @@
     }
 
     .abstract .keywords {
-        font-family: Inter, system-ui, sans-serif;
-        font-size: 8.8pt;
+        font-family: "Times New Roman", Tinos, "Liberation Serif", serif;
+        font-size: 9.8pt;
         color: var(--muted);
         border-top: 1px solid var(--rule);
         padding-top: 3mm;
@@ -159,18 +169,28 @@
     /* ---------- table of contents ---------- */
 
     .toc h2 {
-        font-family: Inter, system-ui, sans-serif;
-        font-size: 17pt;
-        font-weight: 600;
-        letter-spacing: -.01em;
+        font-family: "Times New Roman", Tinos, "Liberation Serif", serif;
+        font-size: 18pt;
+        font-weight: 700;
+        letter-spacing: 0;
         margin: 0 0 7mm;
+        padding-bottom: 5mm;
+        border-bottom: 1px solid var(--ink);
+    }
+
+    .toc li.l1 {
+        margin-top: 3.4mm;
+    }
+
+    .toc li.l1:first-child {
+        margin-top: 0;
     }
 
     .toc ol {
         list-style: none;
         margin: 0;
         padding: 0;
-        font-size: 10.4pt;
+        font-size: 11.4pt;
     }
 
     .toc li {
@@ -182,9 +202,23 @@
 
     .toc li.l2 {
         margin-left: 9mm;
-        font-size: 9.7pt;
+        font-size: 10.6pt;
         color: var(--muted);
-        margin-bottom: 1.8mm;
+        margin-bottom: 1.6mm;
+    }
+
+    .toc .num {
+        flex: 0 0 8mm;
+        font-family: "Times New Roman", Tinos, "Liberation Serif", serif;
+        font-size: 10.2pt;
+        font-weight: 400;
+        color: var(--soft);
+    }
+
+    .toc li.l1 .num {
+        font-size: 10.6pt;
+        font-weight: 700;
+        color: var(--ink);
     }
 
     .toc .t {
@@ -199,11 +233,10 @@
 
     .toc .p {
         flex: 0 0 auto;
-        font-family: Inter, system-ui, sans-serif;
-        font-size: 8.8pt;
-        font-weight: 600;
+        font-family: "Times New Roman", Tinos, "Liberation Serif", serif;
+        font-size: 10.6pt;
+        font-weight: 400;
         color: var(--ink);
-        font-variant-numeric: tabular-nums;
     }
 
     .toc li.l2 .p {
@@ -213,17 +246,26 @@
     /* ---------- chapters ---------- */
 
     .chapter {
-        break-before: page;
+        margin-top: 13mm;
     }
 
     h1 {
-        font-family: Inter, system-ui, sans-serif;
-        font-size: 19pt;
+        font-family: "Times New Roman", Tinos, "Liberation Serif", serif;
+        font-size: 21pt;
         font-weight: 700;
-        line-height: 1.16;
-        letter-spacing: -.015em;
+        line-height: 1.14;
+        letter-spacing: -.005em;
         margin: 0 0 6mm;
         max-width: 150mm;
+        padding-top: 6mm;
+        border-top: 1px solid var(--rule);
+        break-after: avoid;
+        break-inside: avoid;
+    }
+
+    h1 + p,
+    h1 + .lead {
+        break-before: avoid;
     }
 
     h1 .n {
@@ -237,11 +279,11 @@
     }
 
     h2 {
-        font-family: Inter, system-ui, sans-serif;
-        font-size: 12.4pt;
-        font-weight: 600;
+        font-family: "Times New Roman", Tinos, "Liberation Serif", serif;
+        font-size: 13.4pt;
+        font-weight: 700;
         line-height: 1.25;
-        margin: 8mm 0 2.6mm;
+        margin: 7.5mm 0 2.4mm;
         break-after: avoid;
     }
 
@@ -252,9 +294,9 @@
     }
 
     h3 {
-        font-family: Inter, system-ui, sans-serif;
-        font-size: 10.2pt;
-        font-weight: 600;
+        font-family: "Times New Roman", Tinos, "Liberation Serif", serif;
+        font-size: 11.4pt;
+        font-weight: 700;
         margin: 5mm 0 1.6mm;
         break-after: avoid;
     }
@@ -265,9 +307,9 @@
     }
 
     p.lead {
-        font-size: 12.2pt;
-        line-height: 1.5;
-        color: #33383f;
+        font-size: 12.6pt;
+        line-height: 1.45;
+        color: #2f343b;
         margin-bottom: 5mm;
     }
 
@@ -319,8 +361,8 @@
     }
 
     .eq .body {
-        font-family: "DejaVu Sans", sans-serif;
-        font-size: 9.6pt;
+        font-family: "Times New Roman", Tinos, "Liberation Serif", serif;
+        font-size: 10.4pt;
         line-height: 1.7;
         background: var(--tint);
         border: 1px solid var(--tint-2);
@@ -330,12 +372,11 @@
     }
 
     .eq .body i {
-        font-style: normal;
-        font-family: "DejaVu Serif", serif;
+        font-style: italic;
     }
 
     .eq .num {
-        font-family: Inter, system-ui, sans-serif;
+        font-family: "Times New Roman", Tinos, "Liberation Serif", serif;
         font-size: 8.8pt;
         color: var(--soft);
         font-variant-numeric: tabular-nums;
@@ -366,10 +407,39 @@
         margin-right: auto;
     }
 
+    figure.card img {
+        width: 46%;
+        margin: 0 auto;
+    }
+
+    figure.phone img {
+        width: 48%;
+        margin: 0 auto;
+    }
+
+    figure.overview img {
+        width: 70%;
+        margin: 0 auto;
+    }
+
+    figure.match img {
+        width: 76%;
+        margin: 0 auto;
+    }
+
+    table.trace {
+        font-size: 8.2pt;
+    }
+
+    table.trace td,
+    table.trace th {
+        padding: 1.1mm 1.6mm;
+    }
+
     figcaption {
-        font-family: Inter, system-ui, sans-serif;
-        font-size: 8.4pt;
-        line-height: 1.5;
+        font-family: "Times New Roman", Tinos, "Liberation Serif", serif;
+        font-size: 9.2pt;
+        line-height: 1.46;
         color: var(--muted);
         margin-top: 2.4mm;
         max-width: 165mm;
@@ -383,36 +453,36 @@
     table {
         width: 100%;
         border-collapse: collapse;
-        font-family: Inter, system-ui, sans-serif;
-        font-size: 8.5pt;
-        line-height: 1.42;
+        font-family: "Times New Roman", Tinos, "Liberation Serif", serif;
+        font-size: 9.2pt;
+        line-height: 1.4;
         margin: 4mm 0 2mm;
         break-inside: avoid;
-        font-variant-numeric: tabular-nums;
     }
 
     caption {
         caption-side: top;
         text-align: left;
-        font-family: Inter, system-ui, sans-serif;
-        font-size: 8.4pt;
-        font-weight: 600;
+        font-family: "Times New Roman", Tinos, "Liberation Serif", serif;
+        font-size: 9.2pt;
+        font-weight: 700;
         color: var(--ink);
         padding-bottom: 1.8mm;
     }
 
     caption span {
         color: var(--muted);
-        font-weight: 500;
+        font-weight: 400;
     }
 
     th {
         text-align: left;
-        font-weight: 600;
-        color: var(--muted);
+        font-weight: 700;
+        color: var(--ink);
         border-bottom: 1px solid var(--ink);
         padding: 1.4mm 2mm 1.4mm 0;
         vertical-align: bottom;
+        font-size: 8.8pt;
     }
 
     td {
@@ -433,11 +503,11 @@
     }
 
     .tnote {
-        font-family: Inter, system-ui, sans-serif;
-        font-size: 7.9pt;
+        font-family: "Times New Roman", Tinos, "Liberation Serif", serif;
+        font-size: 8.7pt;
         color: var(--soft);
         margin: 1mm 0 5mm;
-        line-height: 1.5;
+        line-height: 1.45;
     }
 
     /* ---------- callout ---------- */
@@ -452,18 +522,18 @@
     }
 
     .short .h {
-        font-family: Inter, system-ui, sans-serif;
-        font-size: 8pt;
-        font-weight: 600;
-        letter-spacing: .12em;
+        font-family: "Times New Roman", Tinos, "Liberation Serif", serif;
+        font-size: 8.6pt;
+        font-weight: 700;
+        letter-spacing: .14em;
         text-transform: uppercase;
-        color: var(--soft);
+        color: var(--muted);
         margin-bottom: 1.6mm;
     }
 
     .short p {
         margin: 0;
-        font-size: 10.4pt;
+        font-size: 11pt;
     }
 
     /* ---------- code ---------- */
@@ -491,9 +561,9 @@
     }
 
     .caption-lead {
-        font-family: Inter, system-ui, sans-serif;
-        font-size: 8.2pt;
-        font-weight: 600;
+        font-family: "Times New Roman", Tinos, "Liberation Serif", serif;
+        font-size: 8.8pt;
+        font-weight: 700;
         letter-spacing: .1em;
         text-transform: uppercase;
         color: var(--soft);
@@ -501,7 +571,7 @@
     }
 
     .refs {
-        font-size: 9.6pt;
+        font-size: 10.6pt;
         padding-left: 7mm;
     }
 
@@ -513,15 +583,15 @@
     .glossary {
         display: grid;
         grid-template-columns: 34mm 1fr;
-        gap: 1.6mm 5mm;
-        font-size: 9.9pt;
+        gap: 1.8mm 5mm;
+        font-size: 11pt;
         margin: 3mm 0 4mm;
     }
 
     .glossary dt {
-        font-family: Inter, system-ui, sans-serif;
-        font-size: 8.6pt;
-        font-weight: 600;
+        font-family: "Times New Roman", Tinos, "Liberation Serif", serif;
+        font-size: 10.4pt;
+        font-weight: 700;
         color: var(--ink);
         padding-top: .8mm;
     }
@@ -558,12 +628,15 @@
     </div>
 
     <dl class="meta">
+        <dt>Author</dt>
+        <dd>Istiak Alam</dd>
         <dt>Project</dt>
         <dd>PetriPong — two dishes of 64 spiking neurons playing Pong against each other</dd>
         <dt>Source</dt>
-        <dd>github.com/Istiaq-Alam/PetriPong — one file, <code>index.html</code>, no build step</dd>
+        <dd><a href="https://github.com/Istiak-Alam/PetriPong">github.com/Istiak-Alam/PetriPong</a> — one
+            file, <code>index.html</code>, no build step</dd>
         <dt>Live</dt>
-        <dd>istiaq-alam.github.io/PetriPong</dd>
+        <dd><a href="https://istiaq-alam.github.io/PetriPong/">istiaq-alam.github.io/PetriPong</a></dd>
         <dt>Scope</dt>
         <dd>The neuron model, the sense–act loop, the learning rule, measured results, and an honest list of
             what the system cannot do</dd>
@@ -605,69 +678,69 @@
 <!-- ============ CONTENTS ============ -->
 <section class="front toc">
     <h2>Contents</h2>
-    <li class="l1"><span class="t"><span class="cn">1</span> Introduction</span><span class="dots"></span><span class="p">5</span></li>
-<li class="l2"><span class="t">1.1&nbsp; What is being explained</span><span class="dots"></span><span class="p">5</span></li>
-<li class="l2"><span class="t">1.2&nbsp; The question, stated plainly</span><span class="dots"></span><span class="p">5</span></li>
-<li class="l2"><span class="t">1.3&nbsp; Why Pong, and why a dish</span><span class="dots"></span><span class="p">5</span></li>
-<li class="l2"><span class="t">1.4&nbsp; How to read this report</span><span class="dots"></span><span class="p">6</span></li>
-<li class="l1"><span class="t"><span class="cn">2</span> The system at a glance</span><span class="dots"></span><span class="p">7</span></li>
-<li class="l2"><span class="t">2.1&nbsp; Four layers</span><span class="dots"></span><span class="p">7</span></li>
-<li class="l2"><span class="t">2.2&nbsp; Two views of one experiment</span><span class="dots"></span><span class="p">8</span></li>
-<li class="l2"><span class="t">2.3&nbsp; What happens in one frame</span><span class="dots"></span><span class="p">9</span></li>
-<li class="l1"><span class="t"><span class="cn">3</span> The culture: sixty-four neurons</span><span class="dots"></span><span class="p">10</span></li>
-<li class="l2"><span class="t">3.1&nbsp; One neuron</span><span class="dots"></span><span class="p">10</span></li>
-<li class="l2"><span class="t">3.2&nbsp; What the neuron is fed</span><span class="dots"></span><span class="p">10</span></li>
-<li class="l2"><span class="t">3.3&nbsp; Twelve motor cells, two opinions</span><span class="dots"></span><span class="p">11</span></li>
-<li class="l2"><span class="t">3.4&nbsp; What is frozen, and what learns</span><span class="dots"></span><span class="p">12</span></li>
-<li class="l2"><span class="t">3.5&nbsp; Reading the weights</span><span class="dots"></span><span class="p">14</span></li>
-<li class="l1"><span class="t"><span class="cn">4</span> After the threshold</span><span class="dots"></span><span class="p">15</span></li>
-<li class="l2"><span class="t">4.1&nbsp; What a threshold crossing is</span><span class="dots"></span><span class="p">15</span></li>
-<li class="l2"><span class="t">4.2&nbsp; A membrane potential, step by step</span><span class="dots"></span><span class="p">15</span></li>
-<li class="l2"><span class="t">4.3&nbsp; Reset, not refraction</span><span class="dots"></span><span class="p">16</span></li>
-<li class="l2"><span class="t">4.4&nbsp; From a spike to a rate</span><span class="dots"></span><span class="p">16</span></li>
-<li class="l2"><span class="t">4.5&nbsp; A worked example: four steps, one paddle</span><span class="dots"></span><span class="p">16</span></li>
-<li class="l2"><span class="t">4.6&nbsp; Why the threshold does not destroy learning</span><span class="dots"></span><span class="p">17</span></li>
-<li class="l1"><span class="t"><span class="cn">5</span> Playing: from spikes to a paddle</span><span class="dots"></span><span class="p">18</span></li>
-<li class="l2"><span class="t">5.1&nbsp; One control step, in order</span><span class="dots"></span><span class="p">18</span></li>
-<li class="l2"><span class="t">5.2&nbsp; The geometry of a hit</span><span class="dots"></span><span class="p">18</span></li>
-<li class="l2"><span class="t">5.3&nbsp; What the culture can and cannot see</span><span class="dots"></span><span class="p">19</span></li>
-<li class="l2"><span class="t">5.4&nbsp; Why four internal steps per control step</span><span class="dots"></span><span class="p">20</span></li>
-<li class="l1"><span class="t"><span class="cn">6</span> Learning: three factors and 768 numbers</span><span class="dots"></span><span class="p">21</span></li>
-<li class="l2"><span class="t">6.1&nbsp; The three factors</span><span class="dots"></span><span class="p">21</span></li>
-<li class="l2"><span class="t">6.2&nbsp; Keeping the dish from shouting</span><span class="dots"></span><span class="p">22</span></li>
-<li class="l2"><span class="t">6.3&nbsp; Between balls, the slate is wiped</span><span class="dots"></span><span class="p">22</span></li>
-<li class="l2"><span class="t">6.4&nbsp; The same rule in reinforcement-learning language</span><span class="dots"></span><span class="p">22</span></li>
-<li class="l1"><span class="t"><span class="cn">7</span> The feedback: a calm beat and a burst of noise</span><span class="dots"></span><span class="p">24</span></li>
-<li class="l2"><span class="t">7.1&nbsp; The calm beat</span><span class="dots"></span><span class="p">24</span></li>
-<li class="l2"><span class="t">7.2&nbsp; The noise burst</span><span class="dots"></span><span class="p">24</span></li>
-<li class="l2"><span class="t">7.3&nbsp; Noise as exploration, scaled by failure</span><span class="dots"></span><span class="p">25</span></li>
-<li class="l2"><span class="t">7.4&nbsp; Why this is not supervised learning</span><span class="dots"></span><span class="p">25</span></li>
-<li class="l1"><span class="t"><span class="cn">8</span> What the learning actually looks like</span><span class="dots"></span><span class="p">26</span></li>
-<li class="l2"><span class="t">8.1&nbsp; Method</span><span class="dots"></span><span class="p">26</span></li>
-<li class="l2"><span class="t">8.2&nbsp; What the numbers say</span><span class="dots"></span><span class="p">27</span></li>
-<li class="l2"><span class="t">8.3&nbsp; What a hundred percent means</span><span class="dots"></span><span class="p">27</span></li>
-<li class="l1"><span class="t"><span class="cn">9</span> Two dishes, one ball</span><span class="dots"></span><span class="p">29</span></li>
-<li class="l2"><span class="t">9.1&nbsp; How a duel is played</span><span class="dots"></span><span class="p">29</span></li>
-<li class="l2"><span class="t">9.2&nbsp; The record, and why it persists</span><span class="dots"></span><span class="p">29</span></li>
-<li class="l2"><span class="t">9.3&nbsp; Reading a duel fairly</span><span class="dots"></span><span class="p">30</span></li>
-<li class="l1"><span class="t"><span class="cn">10</span> Why it works, and where it stops</span><span class="dots"></span><span class="p">32</span></li>
-<li class="l2"><span class="t">10.1&nbsp; The reservoir does the hard part</span><span class="dots"></span><span class="p">32</span></li>
-<li class="l2"><span class="t">10.2&nbsp; The homeostatic term is the second teacher</span><span class="dots"></span><span class="p">32</span></li>
-<li class="l2"><span class="t">10.3&nbsp; Where the ceiling comes from</span><span class="dots"></span><span class="p">32</span></li>
-<li class="l1"><span class="t"><span class="cn">11</span> Limitations and how to read the evidence</span><span class="dots"></span><span class="p">34</span></li>
-<li class="l2"><span class="t">11.1&nbsp; Statistical limits</span><span class="dots"></span><span class="p">34</span></li>
-<li class="l2"><span class="t">11.2&nbsp; Technical limits</span><span class="dots"></span><span class="p">34</span></li>
-<li class="l2"><span class="t">11.3&nbsp; Interface verification</span><span class="dots"></span><span class="p">34</span></li>
-<li class="l1"><span class="t"><span class="cn">12</span> Reproducing the experiment</span><span class="dots"></span><span class="p">36</span></li>
-<li class="l2"><span class="t">12.1&nbsp; Running the page</span><span class="dots"></span><span class="p">36</span></li>
-<li class="l2"><span class="t">12.2&nbsp; Running the core headlessly</span><span class="dots"></span><span class="p">36</span></li>
-<li class="l2"><span class="t">12.3&nbsp; What is in this folder</span><span class="dots"></span><span class="p">37</span></li>
-<li class="l1"><span class="t"><span class="cn">A</span> The core, in its own words</span><span class="dots"></span><span class="p">38</span></li>
-<li class="l2"><span class="t">A.1&nbsp; One internal step</span><span class="dots"></span><span class="p">38</span></li>
-<li class="l2"><span class="t">A.2&nbsp; One control step</span><span class="dots"></span><span class="p">38</span></li>
-<li class="l2"><span class="t">A.3&nbsp; One learning update</span><span class="dots"></span><span class="p">38</span></li>
-<li class="l1"><span class="t"><span class="cn">B</span> Glossary</span><span class="dots"></span><span class="p">40</span></li>
-<li class="l1"><span class="t"><span class="cn">C</span> References</span><span class="dots"></span><span class="p">41</span></li>
+    <li class="l1"><span class="num">1</span><span class="t">Introduction</span><span class="dots"></span><span class="p">5</span></li>
+<li class="l2"><span class="num">1.1</span><span class="t">What is being explained</span><span class="dots"></span><span class="p">5</span></li>
+<li class="l2"><span class="num">1.2</span><span class="t">The question, stated plainly</span><span class="dots"></span><span class="p">5</span></li>
+<li class="l2"><span class="num">1.3</span><span class="t">Why Pong, and why a dish</span><span class="dots"></span><span class="p">6</span></li>
+<li class="l2"><span class="num">1.4</span><span class="t">How to read this report</span><span class="dots"></span><span class="p">6</span></li>
+<li class="l1"><span class="num">2</span><span class="t">The system at a glance</span><span class="dots"></span><span class="p">6</span></li>
+<li class="l2"><span class="num">2.1</span><span class="t">Four layers</span><span class="dots"></span><span class="p">6</span></li>
+<li class="l2"><span class="num">2.2</span><span class="t">Two views of one experiment</span><span class="dots"></span><span class="p">8</span></li>
+<li class="l2"><span class="num">2.3</span><span class="t">What happens in one frame</span><span class="dots"></span><span class="p">8</span></li>
+<li class="l1"><span class="num">3</span><span class="t">The culture: sixty-four neurons</span><span class="dots"></span><span class="p">9</span></li>
+<li class="l2"><span class="num">3.1</span><span class="t">One neuron</span><span class="dots"></span><span class="p">9</span></li>
+<li class="l2"><span class="num">3.2</span><span class="t">What the neuron is fed</span><span class="dots"></span><span class="p">9</span></li>
+<li class="l2"><span class="num">3.3</span><span class="t">Twelve motor cells, two opinions</span><span class="dots"></span><span class="p">10</span></li>
+<li class="l2"><span class="num">3.4</span><span class="t">What is frozen, and what learns</span><span class="dots"></span><span class="p">11</span></li>
+<li class="l2"><span class="num">3.5</span><span class="t">Reading the weights</span><span class="dots"></span><span class="p">12</span></li>
+<li class="l1"><span class="num">4</span><span class="t">After the threshold</span><span class="dots"></span><span class="p">13</span></li>
+<li class="l2"><span class="num">4.1</span><span class="t">What a threshold crossing is</span><span class="dots"></span><span class="p">13</span></li>
+<li class="l2"><span class="num">4.2</span><span class="t">A membrane potential, step by step</span><span class="dots"></span><span class="p">13</span></li>
+<li class="l2"><span class="num">4.3</span><span class="t">Reset, not refractory</span><span class="dots"></span><span class="p">14</span></li>
+<li class="l2"><span class="num">4.4</span><span class="t">From a spike to a rate</span><span class="dots"></span><span class="p">14</span></li>
+<li class="l2"><span class="num">4.5</span><span class="t">A worked example: four steps, one paddle</span><span class="dots"></span><span class="p">15</span></li>
+<li class="l2"><span class="num">4.6</span><span class="t">Why the threshold does not destroy learning</span><span class="dots"></span><span class="p">15</span></li>
+<li class="l1"><span class="num">5</span><span class="t">Playing: from spikes to a paddle</span><span class="dots"></span><span class="p">16</span></li>
+<li class="l2"><span class="num">5.1</span><span class="t">One control step, in order</span><span class="dots"></span><span class="p">16</span></li>
+<li class="l2"><span class="num">5.2</span><span class="t">The geometry of a hit</span><span class="dots"></span><span class="p">17</span></li>
+<li class="l2"><span class="num">5.3</span><span class="t">What the culture can and cannot see</span><span class="dots"></span><span class="p">17</span></li>
+<li class="l2"><span class="num">5.4</span><span class="t">Why four internal steps per control step</span><span class="dots"></span><span class="p">18</span></li>
+<li class="l1"><span class="num">6</span><span class="t">Learning: three factors and 768 numbers</span><span class="dots"></span><span class="p">19</span></li>
+<li class="l2"><span class="num">6.1</span><span class="t">The three factors</span><span class="dots"></span><span class="p">19</span></li>
+<li class="l2"><span class="num">6.2</span><span class="t">Keeping the dish from shouting</span><span class="dots"></span><span class="p">20</span></li>
+<li class="l2"><span class="num">6.3</span><span class="t">Between balls, the slate is wiped</span><span class="dots"></span><span class="p">20</span></li>
+<li class="l2"><span class="num">6.4</span><span class="t">The same rule in reinforcement-learning language</span><span class="dots"></span><span class="p">21</span></li>
+<li class="l1"><span class="num">7</span><span class="t">The feedback: a calm beat and a burst of noise</span><span class="dots"></span><span class="p">21</span></li>
+<li class="l2"><span class="num">7.1</span><span class="t">The calm beat</span><span class="dots"></span><span class="p">22</span></li>
+<li class="l2"><span class="num">7.2</span><span class="t">The noise burst</span><span class="dots"></span><span class="p">22</span></li>
+<li class="l2"><span class="num">7.3</span><span class="t">Noise as exploration, scaled by failure</span><span class="dots"></span><span class="p">22</span></li>
+<li class="l2"><span class="num">7.4</span><span class="t">Why this is not supervised learning</span><span class="dots"></span><span class="p">23</span></li>
+<li class="l1"><span class="num">8</span><span class="t">What the learning actually looks like</span><span class="dots"></span><span class="p">23</span></li>
+<li class="l2"><span class="num">8.1</span><span class="t">Method</span><span class="dots"></span><span class="p">23</span></li>
+<li class="l2"><span class="num">8.2</span><span class="t">What the numbers say</span><span class="dots"></span><span class="p">24</span></li>
+<li class="l2"><span class="num">8.3</span><span class="t">What a hundred percent means</span><span class="dots"></span><span class="p">25</span></li>
+<li class="l1"><span class="num">9</span><span class="t">Two dishes, one ball</span><span class="dots"></span><span class="p">25</span></li>
+<li class="l2"><span class="num">9.1</span><span class="t">How a duel is played</span><span class="dots"></span><span class="p">25</span></li>
+<li class="l2"><span class="num">9.2</span><span class="t">The record, and why it persists</span><span class="dots"></span><span class="p">26</span></li>
+<li class="l2"><span class="num">9.3</span><span class="t">Reading a duel fairly</span><span class="dots"></span><span class="p">26</span></li>
+<li class="l1"><span class="num">10</span><span class="t">Why it works, and where it stops</span><span class="dots"></span><span class="p">27</span></li>
+<li class="l2"><span class="num">10.1</span><span class="t">The reservoir does the hard part</span><span class="dots"></span><span class="p">27</span></li>
+<li class="l2"><span class="num">10.2</span><span class="t">The homeostatic term is the second teacher</span><span class="dots"></span><span class="p">27</span></li>
+<li class="l2"><span class="num">10.3</span><span class="t">Where the ceiling comes from</span><span class="dots"></span><span class="p">27</span></li>
+<li class="l1"><span class="num">11</span><span class="t">Limitations and how to read the evidence</span><span class="dots"></span><span class="p">28</span></li>
+<li class="l2"><span class="num">11.1</span><span class="t">Statistical limits</span><span class="dots"></span><span class="p">28</span></li>
+<li class="l2"><span class="num">11.2</span><span class="t">Technical limits</span><span class="dots"></span><span class="p">29</span></li>
+<li class="l2"><span class="num">11.3</span><span class="t">Interface verification</span><span class="dots"></span><span class="p">29</span></li>
+<li class="l1"><span class="num">12</span><span class="t">Reproducing the experiment</span><span class="dots"></span><span class="p">29</span></li>
+<li class="l2"><span class="num">12.1</span><span class="t">Running the page</span><span class="dots"></span><span class="p">29</span></li>
+<li class="l2"><span class="num">12.2</span><span class="t">Running the core headlessly</span><span class="dots"></span><span class="p">30</span></li>
+<li class="l2"><span class="num">12.3</span><span class="t">What is in this folder</span><span class="dots"></span><span class="p">30</span></li>
+<li class="l1"><span class="num">A</span><span class="t">The core, in its own words</span><span class="dots"></span><span class="p">31</span></li>
+<li class="l2"><span class="num">A.1</span><span class="t">One internal step</span><span class="dots"></span><span class="p">31</span></li>
+<li class="l2"><span class="num">A.2</span><span class="t">One control step</span><span class="dots"></span><span class="p">31</span></li>
+<li class="l2"><span class="num">A.3</span><span class="t">One learning update</span><span class="dots"></span><span class="p">31</span></li>
+<li class="l1"><span class="num">B</span><span class="t">Glossary</span><span class="dots"></span><span class="p">32</span></li>
+<li class="l1"><span class="num">C</span><span class="t">References</span><span class="dots"></span><span class="p">33</span></li>
 </section>
 <!-- ============ 1. INTRODUCTION ============ -->
 <section class="chapter">
@@ -743,12 +816,6 @@
         makes the learning inspectable, because every number that influences the paddle is either visible on
         screen or one function call away.</p>
 
-    <figure>
-        <img src="images/01-overview.png" alt="The PetriPong page in one-dish mode: title and explanation, toolbar, Pong court on the left, the dish of 64 neurons on the right with motor meters, and the return-rate chart below.">
-        <figcaption><b>Figure 1.</b> The one-dish view. The court is on the left; the dish on the right shows
-            all 64 neurons, the axons that reach its motor cells, the two motor meters and the live return
-            rate. The chart underneath tracks the rolling return rate over the life of the culture.</figcaption>
-    </figure>
 
     <h2 id="c2-1"><span class="n">2.1</span>Four layers</h2>
 
@@ -756,10 +823,18 @@
         <code>// CORE</code> to <code>// END CORE</code> — is pure JavaScript with no reference to the page:
         constants, the <code>Culture</code> constructor, a one-paddle <code>Game</code>, and a <code>Sim</code>
         that joins them. The markers are load-bearing: they exist so that the exact learning logic can be
-        extracted and run headlessly, which is how the measurements in chapter 8 were produced.</p>
+        extracted and run headlessly, which is how the measurements in chapter 8 were produced. Figure 1
+        shows that page in one-dish mode, with each layer's output visible at once.</p>
+
+    <figure class="overview">
+        <img src="images/01-overview.png" alt="The PetriPong page in one-dish mode: title and explanation, toolbar, Pong court on the left, the dish of 64 neurons on the right with motor meters, and the return-rate chart below.">
+        <figcaption><b>Figure 1.</b> The one-dish view. The court is on the left; the dish on the right shows
+            all 64 neurons, the axons that reach its motor cells, the two motor meters and the live return
+            rate. The chart underneath tracks the rolling return rate over the life of the culture.</figcaption>
+    </figure>
 
     <figure>
-        <svg viewBox="0 0 640 292" width="640" height="292" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a909b"/></marker></defs><rect x="86" y="18" width="266" height="54" rx="4" fill="#f4f5f7" stroke="#d5d8de"/><text x="100" y="41" font-family="Inter, system-ui, sans-serif" font-size="9.6" font-weight="600" fill="#17191d" text-anchor="start">Sensory encoding</text><text x="100" y="57" font-family="Inter, system-ui, sans-serif" font-size="7.8" font-weight="400" fill="#5c636f" text-anchor="start">ball and paddle → ten channels</text><text x="372" y="42" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="400" fill="#8a909b" text-anchor="start">offset only</text><rect x="86" y="104" width="266" height="54" rx="4" fill="#f4f5f7" stroke="#d5d8de"/><text x="100" y="127" font-family="Inter, system-ui, sans-serif" font-size="9.6" font-weight="600" fill="#17191d" text-anchor="start">Culture</text><text x="100" y="143" font-family="Inter, system-ui, sans-serif" font-size="7.8" font-weight="400" fill="#5c636f" text-anchor="start">64 neurons · 12 motor cells</text><text x="372" y="128" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="400" fill="#8a909b" text-anchor="start">768 learnable weights</text><rect x="86" y="190" width="266" height="54" rx="4" fill="#f4f5f7" stroke="#d5d8de"/><text x="100" y="213" font-family="Inter, system-ui, sans-serif" font-size="9.6" font-weight="600" fill="#17191d" text-anchor="start">Game</text><text x="100" y="229" font-family="Inter, system-ui, sans-serif" font-size="7.8" font-weight="400" fill="#5c636f" text-anchor="start">ball, paddle, collisions</text><text x="372" y="214" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="400" fill="#8a909b" text-anchor="start">hit +1</text><text x="372" y="226" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="400" fill="#8a909b" text-anchor="start">miss −0.4…−1</text><path d="M219,72 L219,96" stroke="#8a909b" stroke-width="1.2" marker-end="url(#ar)"/><path d="M219,158 L219,182" stroke="#8a909b" stroke-width="1.2" marker-end="url(#ar)"/><path d="M86,217 L52,217 L52,131 L78,131" fill="none" stroke="#8a909b" stroke-width="1.2" marker-end="url(#ar)"/><text x="22" y="180" transform="rotate(-90 22 180)" font-family="Inter, sans-serif" font-size="7.4" fill="#8a909b">outcome</text><rect x="86" y="252" width="158" height="24" rx="12" fill="none" stroke="#d5d8de"/><text x="165.0" y="267" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="400" fill="#5c636f" text-anchor="middle">Renderer · reads only</text><rect x="256" y="252" width="186" height="24" rx="12" fill="none" stroke="#d5d8de"/><text x="349.0" y="267" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="400" fill="#5c636f" text-anchor="middle">Driver · speed steps / frame</text></svg>
+        <svg viewBox="0 0 640 292" width="640" height="292" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a909b"/></marker></defs><rect x="86" y="18" width="266" height="54" rx="4" fill="#f4f5f7" stroke="#d5d8de"/><text x="100" y="41" font-family="Times New Roman, Tinos, serif" font-size="10.8" font-weight="600" fill="#17191d" text-anchor="start">Sensory encoding</text><text x="100" y="57" font-family="Times New Roman, Tinos, serif" font-size="8.7" font-weight="400" fill="#5c636f" text-anchor="start">ball and paddle → ten channels</text><text x="372" y="42" font-family="Times New Roman, Tinos, serif" font-size="8.5" font-weight="400" fill="#8a909b" text-anchor="start">offset only</text><rect x="86" y="104" width="266" height="54" rx="4" fill="#f4f5f7" stroke="#d5d8de"/><text x="100" y="127" font-family="Times New Roman, Tinos, serif" font-size="10.8" font-weight="600" fill="#17191d" text-anchor="start">Culture</text><text x="100" y="143" font-family="Times New Roman, Tinos, serif" font-size="8.7" font-weight="400" fill="#5c636f" text-anchor="start">64 neurons · 12 motor cells</text><text x="372" y="128" font-family="Times New Roman, Tinos, serif" font-size="8.5" font-weight="400" fill="#8a909b" text-anchor="start">768 learnable weights</text><rect x="86" y="190" width="266" height="54" rx="4" fill="#f4f5f7" stroke="#d5d8de"/><text x="100" y="213" font-family="Times New Roman, Tinos, serif" font-size="10.8" font-weight="600" fill="#17191d" text-anchor="start">Game</text><text x="100" y="229" font-family="Times New Roman, Tinos, serif" font-size="8.7" font-weight="400" fill="#5c636f" text-anchor="start">ball, paddle, collisions</text><text x="372" y="214" font-family="Times New Roman, Tinos, serif" font-size="8.5" font-weight="400" fill="#8a909b" text-anchor="start">hit +1</text><text x="372" y="226" font-family="Times New Roman, Tinos, serif" font-size="8.5" font-weight="400" fill="#8a909b" text-anchor="start">miss −0.4…−1</text><path d="M219,72 L219,96" stroke="#8a909b" stroke-width="1.2" marker-end="url(#ar)"/><path d="M219,158 L219,182" stroke="#8a909b" stroke-width="1.2" marker-end="url(#ar)"/><path d="M86,217 L52,217 L52,131 L78,131" fill="none" stroke="#8a909b" stroke-width="1.2" marker-end="url(#ar)"/><text x="22" y="180" transform="rotate(-90 22 180)" font-family="Times New Roman, Tinos, serif" font-size="8.4" fill="#8a909b">outcome</text><rect x="86" y="252" width="158" height="24" rx="12" fill="none" stroke="#d5d8de"/><text x="165.0" y="267" font-family="Times New Roman, Tinos, serif" font-size="8.5" font-weight="400" fill="#5c636f" text-anchor="middle">Renderer · reads only</text><rect x="256" y="252" width="186" height="24" rx="12" fill="none" stroke="#d5d8de"/><text x="349.0" y="267" font-family="Times New Roman, Tinos, serif" font-size="8.5" font-weight="400" fill="#5c636f" text-anchor="middle">Driver · speed steps / frame</text></svg>
         <figcaption><b>Figure 2.</b> The four layers and the direction of data flow. The renderer only reads
             state; the driver advances the simulation at a fixed number of steps per painted frame, which is
             what the 1×, 12× and 60× buttons control.</figcaption>
@@ -915,7 +990,7 @@
         cell, which is 768 weights in total — the only plastic parameters in the system.</p>
 
     <figure>
-        <svg viewBox="0 0 640 330" width="640" height="330" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a909b"/></marker></defs><circle cx="36" cy="40" r="4" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><circle cx="36" cy="67" r="4" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><circle cx="36" cy="94" r="4" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><circle cx="36" cy="121" r="4" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><circle cx="36" cy="148" r="4" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><circle cx="36" cy="175" r="4" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><circle cx="36" cy="202" r="4" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><circle cx="36" cy="229" r="4" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><circle cx="36" cy="256" r="4" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><circle cx="36" cy="283" r="4" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><text x="18" y="26" font-family="Inter, system-ui, sans-serif" font-size="7.8" font-weight="600" fill="#5c636f" text-anchor="start">10 senses</text><text x="18" y="318" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="start">offset → 10 channels</text><line x1="40" y1="40" x2="201" y2="233" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="40" x2="229" y2="44" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="67" x2="285" y2="98" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="67" x2="201" y2="152" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="94" x2="257" y2="125" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="94" x2="229" y2="233" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="121" x2="201" y2="179" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="121" x2="201" y2="125" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="148" x2="201" y2="125" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="148" x2="341" y2="233" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="175" x2="313" y2="233" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="175" x2="201" y2="233" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="202" x2="285" y2="71" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="202" x2="257" y2="179" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="229" x2="229" y2="98" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="229" x2="341" y2="44" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="256" x2="313" y2="71" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="256" x2="229" y2="98" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="283" x2="285" y2="44" stroke="#d5d8de" stroke-width=".8"/><line x1="40" y1="283" x2="257" y2="44" stroke="#d5d8de" stroke-width=".8"/><line x1="150" y1="44" x2="290" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="44" x2="234" y2="233" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="44" x2="290" y2="98" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="44" x2="262" y2="98" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="44" x2="262" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="44" x2="206" y2="179" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="44" x2="262" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="44" x2="290" y2="98" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="44" x2="234" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="44" x2="206" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="44" x2="150" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="44" x2="318" y2="179" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="44" x2="206" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="44" x2="262" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="44" x2="346" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="44" x2="206" y2="233" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="71" x2="206" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="71" x2="318" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="71" x2="206" y2="98" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="71" x2="290" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="71" x2="262" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="71" x2="206" y2="98" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="71" x2="318" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="71" x2="346" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="71" x2="234" y2="233" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="71" x2="234" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="71" x2="262" y2="179" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="71" x2="346" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="71" x2="150" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="71" x2="234" y2="98" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="71" x2="234" y2="98" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="71" x2="290" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="98" x2="234" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="98" x2="290" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="98" x2="318" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="98" x2="346" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="98" x2="234" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="98" x2="346" y2="98" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="98" x2="234" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="98" x2="178" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="98" x2="262" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="98" x2="178" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="98" x2="150" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="98" x2="206" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="98" x2="150" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="98" x2="290" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="98" x2="262" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="98" x2="150" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="125" x2="262" y2="179" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="125" x2="262" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="125" x2="318" y2="179" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="125" x2="178" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="125" x2="178" y2="98" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="125" x2="178" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="125" x2="346" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="125" x2="178" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="125" x2="234" y2="233" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="125" x2="150" y2="98" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="125" x2="178" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="125" x2="206" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="125" x2="150" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="125" x2="290" y2="98" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="125" x2="234" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="125" x2="262" y2="233" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="152" x2="234" y2="233" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="152" x2="234" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="152" x2="346" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="152" x2="290" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="152" x2="262" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="152" x2="178" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="152" x2="290" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="152" x2="150" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="152" x2="206" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="152" x2="150" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="152" x2="290" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="152" x2="290" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="152" x2="346" y2="233" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="152" x2="234" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="152" x2="318" y2="233" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="152" x2="178" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="179" x2="318" y2="179" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="179" x2="178" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="179" x2="234" y2="233" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="179" x2="262" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="179" x2="262" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="179" x2="178" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="179" x2="262" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="179" x2="318" y2="179" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="179" x2="234" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="179" x2="318" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="179" x2="262" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="179" x2="178" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="179" x2="346" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="179" x2="178" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="179" x2="290" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="179" x2="178" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="206" x2="318" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="206" x2="206" y2="233" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="206" x2="290" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="206" x2="178" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="206" x2="178" y2="233" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="206" x2="318" y2="179" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="206" x2="150" y2="98" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="206" x2="234" y2="179" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="206" x2="234" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="206" x2="346" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="206" x2="234" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="206" x2="150" y2="179" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="206" x2="346" y2="179" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="206" x2="318" y2="233" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="206" x2="178" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="206" x2="290" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="233" x2="234" y2="206" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="150" y1="233" x2="150" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="233" x2="234" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="178" y1="233" x2="318" y2="179" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="233" x2="318" y2="98" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="206" y1="233" x2="346" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="233" x2="262" y2="179" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="234" y1="233" x2="318" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="233" x2="290" y2="44" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="262" y1="233" x2="234" y2="98" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="233" x2="290" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="290" y1="233" x2="290" y2="125" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="233" x2="234" y2="71" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="318" y1="233" x2="178" y2="152" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="233" x2="318" y2="233" stroke="#8a909b" stroke-width=".6" opacity=".45"/><line x1="346" y1="233" x2="150" y2="179" stroke="#8a909b" stroke-width=".6" opacity=".45"/><circle cx="150" cy="44" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="178" cy="44" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="206" cy="44" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="234" cy="44" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="262" cy="44" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="290" cy="44" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="318" cy="44" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="346" cy="44" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="150" cy="71" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="178" cy="71" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="206" cy="71" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="234" cy="71" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="262" cy="71" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="290" cy="71" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="318" cy="71" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="346" cy="71" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="150" cy="98" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="178" cy="98" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="206" cy="98" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="234" cy="98" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="262" cy="98" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="290" cy="98" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="318" cy="98" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="346" cy="98" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="150" cy="125" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="178" cy="125" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="206" cy="125" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="234" cy="125" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="262" cy="125" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="290" cy="125" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="318" cy="125" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="346" cy="125" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="150" cy="152" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="178" cy="152" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="206" cy="152" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="234" cy="152" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="262" cy="152" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="290" cy="152" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="318" cy="152" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="346" cy="152" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="150" cy="179" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="178" cy="179" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="206" cy="179" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="234" cy="179" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="262" cy="179" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="290" cy="179" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="318" cy="179" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="346" cy="179" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="150" cy="206" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="178" cy="206" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="206" cy="206" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="234" cy="206" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="262" cy="206" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="290" cy="206" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="318" cy="206" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="346" cy="206" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="150" cy="233" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="178" cy="233" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="206" cy="233" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="234" cy="233" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="262" cy="233" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="290" cy="233" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="318" cy="233" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="346" cy="233" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><text x="150" y="26" font-family="Inter, system-ui, sans-serif" font-size="7.8" font-weight="600" fill="#5c636f" text-anchor="start">64 neurons</text><text x="150" y="318" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="start">fixed random wiring · 20% inhibitory</text><circle cx="500" cy="36" r="6" fill="#fff" stroke="#0b7a44" stroke-width="1.4"/><circle cx="500" cy="58" r="6" fill="#fff" stroke="#0b7a44" stroke-width="1.4"/><circle cx="500" cy="80" r="6" fill="#fff" stroke="#0b7a44" stroke-width="1.4"/><circle cx="500" cy="102" r="6" fill="#fff" stroke="#0b7a44" stroke-width="1.4"/><circle cx="500" cy="124" r="6" fill="#fff" stroke="#0b7a44" stroke-width="1.4"/><circle cx="500" cy="146" r="6" fill="#fff" stroke="#0b7a44" stroke-width="1.4"/><circle cx="500" cy="168" r="6" fill="#fff" stroke="#0b52c8" stroke-width="1.4"/><circle cx="500" cy="190" r="6" fill="#fff" stroke="#0b52c8" stroke-width="1.4"/><circle cx="500" cy="212" r="6" fill="#fff" stroke="#0b52c8" stroke-width="1.4"/><circle cx="500" cy="234" r="6" fill="#fff" stroke="#0b52c8" stroke-width="1.4"/><circle cx="500" cy="256" r="6" fill="#fff" stroke="#0b52c8" stroke-width="1.4"/><circle cx="500" cy="278" r="6" fill="#fff" stroke="#0b52c8" stroke-width="1.4"/><path d="M486,28 L486,146" stroke="#c9ced5" stroke-width="1"/><path d="M486,158 L486,276" stroke="#c9ced5" stroke-width="1"/><text x="470" y="90" transform="rotate(-90 470 90)" font-family="Inter, sans-serif" font-size="7.4" fill="#0b7a44" text-anchor="middle">push down</text><text x="470" y="222" transform="rotate(-90 470 222)" font-family="Inter, sans-serif" font-size="7.4" fill="#0b52c8" text-anchor="middle">push up</text><text x="500" y="318" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">12 motor cells</text><line x1="155" y1="44" x2="494" y2="36" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="155" y1="44" x2="494" y2="212" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="155" y1="44" x2="494" y2="80" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="44" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="44" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="44" x2="494" y2="36" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="44" x2="494" y2="58" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="44" x2="494" y2="80" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="44" x2="494" y2="146" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="239" y1="44" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="239" y1="44" x2="494" y2="124" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="239" y1="44" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="44" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="44" x2="494" y2="102" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="44" x2="494" y2="36" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="44" x2="494" y2="80" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="44" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="44" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="44" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="44" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="44" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="44" x2="494" y2="212" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="351" y1="44" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="44" x2="494" y2="36" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="155" y1="71" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="155" y1="71" x2="494" y2="234" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="155" y1="71" x2="494" y2="80" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="183" y1="71" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="71" x2="494" y2="190" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="71" x2="494" y2="124" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="211" y1="71" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="71" x2="494" y2="168" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="211" y1="71" x2="494" y2="190" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="239" y1="71" x2="494" y2="212" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="239" y1="71" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="239" y1="71" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="71" x2="494" y2="102" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="267" y1="71" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="71" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="71" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="71" x2="494" y2="168" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="71" x2="494" y2="124" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="323" y1="71" x2="494" y2="36" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="71" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="71" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="71" x2="494" y2="234" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="351" y1="71" x2="494" y2="36" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="351" y1="71" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="155" y1="98" x2="494" y2="102" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="155" y1="98" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="155" y1="98" x2="494" y2="190" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="98" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="98" x2="494" y2="190" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="98" x2="494" y2="58" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="98" x2="494" y2="80" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="98" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="98" x2="494" y2="168" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="239" y1="98" x2="494" y2="190" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="239" y1="98" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="239" y1="98" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="98" x2="494" y2="190" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="267" y1="98" x2="494" y2="168" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="98" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="98" x2="494" y2="146" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="295" y1="98" x2="494" y2="168" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="98" x2="494" y2="256" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="98" x2="494" y2="80" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="98" x2="494" y2="58" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="323" y1="98" x2="494" y2="168" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="98" x2="494" y2="102" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="98" x2="494" y2="256" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="98" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="155" y1="125" x2="494" y2="190" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="155" y1="125" x2="494" y2="256" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="155" y1="125" x2="494" y2="256" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="125" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="125" x2="494" y2="256" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="125" x2="494" y2="234" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="211" y1="125" x2="494" y2="256" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="125" x2="494" y2="234" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="211" y1="125" x2="494" y2="234" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="239" y1="125" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="239" y1="125" x2="494" y2="36" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="239" y1="125" x2="494" y2="80" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="267" y1="125" x2="494" y2="168" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="125" x2="494" y2="80" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="125" x2="494" y2="36" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="125" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="125" x2="494" y2="256" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="295" y1="125" x2="494" y2="190" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="125" x2="494" y2="80" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="323" y1="125" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="125" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="125" x2="494" y2="190" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="125" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="125" x2="494" y2="190" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="155" y1="152" x2="494" y2="168" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="155" y1="152" x2="494" y2="234" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="155" y1="152" x2="494" y2="168" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="152" x2="494" y2="36" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="152" x2="494" y2="102" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="152" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="152" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="152" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="152" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="239" y1="152" x2="494" y2="168" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="239" y1="152" x2="494" y2="234" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="239" y1="152" x2="494" y2="124" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="267" y1="152" x2="494" y2="212" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="267" y1="152" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="152" x2="494" y2="36" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="152" x2="494" y2="146" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="295" y1="152" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="152" x2="494" y2="102" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="323" y1="152" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="152" x2="494" y2="102" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="323" y1="152" x2="494" y2="36" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="152" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="152" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="152" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="155" y1="179" x2="494" y2="124" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="155" y1="179" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="155" y1="179" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="179" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="179" x2="494" y2="256" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="179" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="179" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="179" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="179" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="239" y1="179" x2="494" y2="102" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="239" y1="179" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="239" y1="179" x2="494" y2="36" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="179" x2="494" y2="190" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="179" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="179" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="179" x2="494" y2="102" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="179" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="179" x2="494" y2="190" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="179" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="179" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="179" x2="494" y2="256" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="179" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="179" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="179" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="155" y1="206" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="155" y1="206" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="155" y1="206" x2="494" y2="58" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="206" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="206" x2="494" y2="190" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="206" x2="494" y2="168" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="206" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="206" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="206" x2="494" y2="256" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="239" y1="206" x2="494" y2="102" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="239" y1="206" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="239" y1="206" x2="494" y2="234" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="206" x2="494" y2="102" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="206" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="206" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="206" x2="494" y2="168" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="206" x2="494" y2="234" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="295" y1="206" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="206" x2="494" y2="212" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="323" y1="206" x2="494" y2="80" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="206" x2="494" y2="278" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="206" x2="494" y2="36" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="206" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="206" x2="494" y2="168" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="155" y1="233" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="155" y1="233" x2="494" y2="102" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="155" y1="233" x2="494" y2="36" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="233" x2="494" y2="256" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="233" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="183" y1="233" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="233" x2="494" y2="80" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="233" x2="494" y2="146" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="211" y1="233" x2="494" y2="58" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="239" y1="233" x2="494" y2="278" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="239" y1="233" x2="494" y2="58" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="239" y1="233" x2="494" y2="36" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="267" y1="233" x2="494" y2="146" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="267" y1="233" x2="494" y2="256" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="267" y1="233" x2="494" y2="190" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="295" y1="233" x2="494" y2="212" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="295" y1="233" x2="494" y2="168" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="295" y1="233" x2="494" y2="190" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="233" x2="494" y2="168" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="323" y1="233" x2="494" y2="36" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="323" y1="233" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="233" x2="494" y2="58" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.5"/><line x1="351" y1="233" x2="494" y2="124" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><line x1="351" y1="233" x2="494" y2="58" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.38"/><path d="M514,140 C540,158 540,166 514,182" fill="none" stroke="#5c636f" stroke-width="1" marker-end="url(#ar)"/><text x="546" y="166" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#5c636f" text-anchor="start">−1.6 · r</text><text x="546" y="177" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="start">mutual</text><text x="546" y="187" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="start">inhibition</text><line x1="150" y1="300" x2="176" y2="300" stroke="#b9bfc8" stroke-width=".9" stroke-dasharray="3 3"/><text x="182" y="303" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="start">learnable weight (768)</text></svg>
+        <svg viewBox="0 0 640 330" width="640" height="330" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a909b"/></marker></defs><circle cx="40" cy="44" r="3.6" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><circle cx="40" cy="68" r="3.6" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><circle cx="40" cy="92" r="3.6" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><circle cx="40" cy="116" r="3.6" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><circle cx="40" cy="140" r="3.6" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><circle cx="40" cy="164" r="3.6" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><circle cx="40" cy="188" r="3.6" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><circle cx="40" cy="212" r="3.6" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><circle cx="40" cy="236" r="3.6" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><circle cx="40" cy="260" r="3.6" fill="#fff" stroke="#0b7a44" stroke-width="1.3"/><text x="28" y="26" font-family="Times New Roman, Tinos, serif" font-size="8.7" font-weight="600" fill="#5c636f" text-anchor="start">10 channels</text><text x="28" y="310" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="400" fill="#8a909b" text-anchor="start">one offset,</text><text x="28" y="320" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="400" fill="#8a909b" text-anchor="start">ten channels</text><line x1="44" y1="44" x2="261" y2="172" stroke="#d5d8de" stroke-width=".9"/><line x1="44" y1="68" x2="389" y2="108" stroke="#d5d8de" stroke-width=".9"/><line x1="44" y1="92" x2="325" y2="140" stroke="#d5d8de" stroke-width=".9"/><line x1="44" y1="116" x2="165" y2="204" stroke="#d5d8de" stroke-width=".9"/><line x1="44" y1="140" x2="229" y2="76" stroke="#d5d8de" stroke-width=".9"/><line x1="44" y1="164" x2="325" y2="108" stroke="#d5d8de" stroke-width=".9"/><line x1="44" y1="188" x2="229" y2="172" stroke="#d5d8de" stroke-width=".9"/><line x1="44" y1="212" x2="357" y2="268" stroke="#d5d8de" stroke-width=".9"/><line x1="44" y1="236" x2="293" y2="236" stroke="#d5d8de" stroke-width=".9"/><line x1="44" y1="260" x2="261" y2="76" stroke="#d5d8de" stroke-width=".9"/><line x1="170" y1="44" x2="266" y2="44" stroke="#8a909b" stroke-width=".7" opacity=".55"/><line x1="298" y1="44" x2="394" y2="44" stroke="#8a909b" stroke-width=".7" opacity=".55"/><line x1="170" y1="76" x2="266" y2="76" stroke="#8a909b" stroke-width=".7" opacity=".55"/><line x1="298" y1="76" x2="394" y2="76" stroke="#8a909b" stroke-width=".7" opacity=".55"/><line x1="170" y1="108" x2="266" y2="108" stroke="#8a909b" stroke-width=".7" opacity=".55"/><line x1="298" y1="108" x2="394" y2="108" stroke="#8a909b" stroke-width=".7" opacity=".55"/><line x1="170" y1="140" x2="266" y2="140" stroke="#8a909b" stroke-width=".7" opacity=".55"/><line x1="298" y1="140" x2="394" y2="140" stroke="#8a909b" stroke-width=".7" opacity=".55"/><line x1="170" y1="172" x2="266" y2="172" stroke="#8a909b" stroke-width=".7" opacity=".55"/><line x1="298" y1="172" x2="394" y2="172" stroke="#8a909b" stroke-width=".7" opacity=".55"/><line x1="170" y1="204" x2="266" y2="204" stroke="#8a909b" stroke-width=".7" opacity=".55"/><line x1="298" y1="204" x2="394" y2="204" stroke="#8a909b" stroke-width=".7" opacity=".55"/><line x1="170" y1="236" x2="266" y2="236" stroke="#8a909b" stroke-width=".7" opacity=".55"/><line x1="298" y1="236" x2="394" y2="236" stroke="#8a909b" stroke-width=".7" opacity=".55"/><line x1="170" y1="268" x2="266" y2="268" stroke="#8a909b" stroke-width=".7" opacity=".55"/><line x1="298" y1="268" x2="394" y2="268" stroke="#8a909b" stroke-width=".7" opacity=".55"/><circle cx="170" cy="44" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="202" cy="44" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="234" cy="44" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="266" cy="44" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="298" cy="44" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="330" cy="44" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="362" cy="44" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="394" cy="44" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="170" cy="76" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="202" cy="76" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="234" cy="76" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="266" cy="76" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="298" cy="76" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="330" cy="76" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="362" cy="76" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="394" cy="76" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="170" cy="108" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="202" cy="108" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="234" cy="108" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="266" cy="108" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="298" cy="108" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="330" cy="108" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="362" cy="108" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="394" cy="108" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="170" cy="140" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="202" cy="140" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="234" cy="140" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="266" cy="140" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="298" cy="140" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="330" cy="140" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="362" cy="140" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="394" cy="140" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="170" cy="172" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="202" cy="172" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="234" cy="172" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="266" cy="172" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="298" cy="172" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="330" cy="172" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="362" cy="172" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="394" cy="172" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="170" cy="204" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="202" cy="204" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="234" cy="204" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="266" cy="204" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="298" cy="204" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="330" cy="204" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="362" cy="204" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="394" cy="204" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="170" cy="236" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="202" cy="236" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="234" cy="236" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="266" cy="236" r="5" fill="#fff" stroke="#5c636f" stroke-width="1"/><circle cx="298" cy="236" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="330" cy="236" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="362" cy="236" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="394" cy="236" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="170" cy="268" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="202" cy="268" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="234" cy="268" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="266" cy="268" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="298" cy="268" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="330" cy="268" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="362" cy="268" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><circle cx="394" cy="268" r="5" fill="#e7e9ec" stroke="#8a909b" stroke-width="1"/><text x="170" y="26" font-family="Times New Roman, Tinos, serif" font-size="8.7" font-weight="600" fill="#5c636f" text-anchor="start">64 neurons</text><text x="170" y="320" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="400" fill="#8a909b" text-anchor="start">fixed random wiring · 6 partners each · 20% inhibitory</text><circle cx="520" cy="42" r="6" fill="#fff" stroke="#0b7a44" stroke-width="1.4"/><circle cx="520" cy="64" r="6" fill="#fff" stroke="#0b7a44" stroke-width="1.4"/><circle cx="520" cy="86" r="6" fill="#fff" stroke="#0b7a44" stroke-width="1.4"/><circle cx="520" cy="108" r="6" fill="#fff" stroke="#0b7a44" stroke-width="1.4"/><circle cx="520" cy="130" r="6" fill="#fff" stroke="#0b7a44" stroke-width="1.4"/><circle cx="520" cy="152" r="6" fill="#fff" stroke="#0b7a44" stroke-width="1.4"/><circle cx="520" cy="174" r="6" fill="#fff" stroke="#0b52c8" stroke-width="1.4"/><circle cx="520" cy="196" r="6" fill="#fff" stroke="#0b52c8" stroke-width="1.4"/><circle cx="520" cy="218" r="6" fill="#fff" stroke="#0b52c8" stroke-width="1.4"/><circle cx="520" cy="240" r="6" fill="#fff" stroke="#0b52c8" stroke-width="1.4"/><circle cx="520" cy="262" r="6" fill="#fff" stroke="#0b52c8" stroke-width="1.4"/><circle cx="520" cy="284" r="6" fill="#fff" stroke="#0b52c8" stroke-width="1.4"/><path d="M540,32 L540,144" stroke="#c9ced5" stroke-width="1"/><path d="M540,154 L540,284" stroke="#c9ced5" stroke-width="1"/><text x="548" y="88" font-family="Times New Roman, Tinos, serif" font-size="8.3" font-weight="600" fill="#0b7a44" text-anchor="start">push down</text><text x="548" y="214" font-family="Times New Roman, Tinos, serif" font-size="8.3" font-weight="600" fill="#0b52c8" text-anchor="start">push up</text><text x="520" y="310" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="400" fill="#8a909b" text-anchor="middle">12 motor cells</text><line x1="175" y1="44" x2="513" y2="42" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="175" y1="44" x2="513" y2="218" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.55"/><line x1="271" y1="44" x2="513" y2="284" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="271" y1="44" x2="513" y2="130" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.55"/><line x1="367" y1="44" x2="513" y2="218" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="367" y1="44" x2="513" y2="284" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="207" y1="76" x2="513" y2="284" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.55"/><line x1="207" y1="76" x2="513" y2="196" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="303" y1="76" x2="513" y2="108" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.55"/><line x1="303" y1="76" x2="513" y2="218" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="399" y1="76" x2="513" y2="240" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.55"/><line x1="399" y1="76" x2="513" y2="42" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.55"/><line x1="239" y1="108" x2="513" y2="86" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="239" y1="108" x2="513" y2="152" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="335" y1="108" x2="513" y2="152" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.55"/><line x1="335" y1="108" x2="513" y2="174" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="175" y1="140" x2="513" y2="196" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.55"/><line x1="175" y1="140" x2="513" y2="262" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="271" y1="140" x2="513" y2="130" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="271" y1="140" x2="513" y2="42" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="367" y1="140" x2="513" y2="86" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.55"/><line x1="367" y1="140" x2="513" y2="130" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="207" y1="172" x2="513" y2="42" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="207" y1="172" x2="513" y2="108" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="303" y1="172" x2="513" y2="218" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.55"/><line x1="303" y1="172" x2="513" y2="284" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="399" y1="172" x2="513" y2="130" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="399" y1="172" x2="513" y2="130" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="239" y1="204" x2="513" y2="240" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="239" y1="204" x2="513" y2="218" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="335" y1="204" x2="513" y2="108" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="335" y1="204" x2="513" y2="152" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="175" y1="236" x2="513" y2="284" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="175" y1="236" x2="513" y2="218" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="271" y1="236" x2="513" y2="108" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="271" y1="236" x2="513" y2="240" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="367" y1="236" x2="513" y2="218" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.55"/><line x1="367" y1="236" x2="513" y2="86" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="207" y1="268" x2="513" y2="262" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="207" y1="268" x2="513" y2="152" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><line x1="303" y1="268" x2="513" y2="152" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.55"/><line x1="303" y1="268" x2="513" y2="262" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.55"/><line x1="399" y1="268" x2="513" y2="64" stroke="#0b7a44" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.55"/><line x1="399" y1="268" x2="513" y2="130" stroke="#b9bfc8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.33"/><path d="M532,140 C512,158 512,168 532,184" fill="none" stroke="#5c636f" stroke-width="1" marker-end="url(#ar)"/><text x="506" y="168" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="400" fill="#5c636f" text-anchor="end">−1.6 · r</text><line x1="170" y1="296" x2="196" y2="296" stroke="#b9bfc8" stroke-width=".9" stroke-dasharray="3 3"/><text x="202" y="299" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="400" fill="#8a909b" text-anchor="start">learnable weight (768)</text><line x1="330" y1="296" x2="356" y2="296" stroke="#c9ced5" stroke-width="1"/><text x="362" y="299" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="400" fill="#8a909b" text-anchor="start">fixed wiring</text></svg>
         <figcaption><b>Figure 4.</b> One culture, drawn as a circuit. Ten sensory channels fan out into the 64
             neurons; the neurons are wired to each other at random, with a fifth of them inhibitory; the same
             64 neurons feed twelve motor cells that compete through mutual inhibition. The dashed connections
@@ -951,7 +1026,7 @@
         <i>which group fires more</i>, never from a negative weight. The culture can learn to steer, but it
         cannot learn an arbitrary mapping from sensation to action.</p>
 
-    <figure>
+    <figure class="card">
         <img src="images/05-dish.png" alt="Close-up of the left dish card: 64 neuron circles connected by grey and green axons to a column of twelve motor cells on the right, with two motor meters and the score block below.">
         <figcaption><b>Figure 5.</b> A dish card. Circles are neurons, sized by recent firing; the green lines
             are axons whose strength was grown by calm outcomes. The column on the right is the twelve motor
@@ -1007,49 +1082,21 @@
         step by step.</p>
 
     <figure>
-        <svg viewBox="0 0 640 232" width="640" height="232" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a909b"/></marker></defs><rect x="58" y="26" width="542" height="170" fill="#fbfbfc"/><line x1="58" y1="196.0" x2="600" y2="196.0" stroke="#d5d8de" stroke-width="1"/><text x="50" y="198.5" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#8a909b" text-anchor="end">0</text><line x1="58" y1="120.10714285714286" x2="600" y2="120.10714285714286" stroke="#d5d8de" stroke-width="1"/><text x="50" y="122.60714285714286" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#8a909b" text-anchor="end">0.5</text><line x1="58" y1="44.21428571428572" x2="600" y2="44.21428571428572" stroke="#c2c7ce" stroke-width="1" stroke-dasharray="4 3"/><text x="50" y="46.71428571428572" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#8a909b" text-anchor="end">1.0</text><text x="50" y="186.0" font-family="Inter, system-ui, sans-serif" font-size="8" font-weight="600" fill="#5c636f" text-anchor="end">v</text><text x="58.0" y="208" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">0</text><line x1="58.0" y1="196" x2="58.0" y2="200" stroke="#d5d8de"/><text x="137.04166666666666" y="208" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">7</text><line x1="137.04166666666666" y1="196" x2="137.04166666666666" y2="200" stroke="#d5d8de"/><text x="216.08333333333331" y="208" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">14</text><line x1="216.08333333333331" y1="196" x2="216.08333333333331" y2="200" stroke="#d5d8de"/><text x="295.125" y="208" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">21</text><line x1="295.125" y1="196" x2="295.125" y2="200" stroke="#d5d8de"/><text x="374.16666666666663" y="208" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">28</text><line x1="374.16666666666663" y1="196" x2="374.16666666666663" y2="200" stroke="#d5d8de"/><text x="453.2083333333333" y="208" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">35</text><line x1="453.2083333333333" y1="196" x2="453.2083333333333" y2="200" stroke="#d5d8de"/><text x="532.25" y="208" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">42</text><line x1="532.25" y1="196" x2="532.25" y2="200" stroke="#d5d8de"/><text x="600" y="222" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#8a909b" text-anchor="end">internal step</text><polyline fill="none" stroke="#8a909b" stroke-width="1.4" stroke-dasharray="5 4" points="58.0,196.0 69.3,186.9 80.6,178.7 91.9,171.3 103.2,164.7 114.5,158.7 125.8,153.3 137.0,148.5 148.3,144.1 159.6,140.2 170.9,136.7 182.2,133.5 193.5,130.6 204.8,128.1 216.1,125.8 227.4,123.7 238.7,121.8 250.0,120.1 261.2,118.6 272.5,117.2 283.8,116.0 295.1,114.9 306.4,113.9 317.7,113.0 329.0,112.2 340.3,111.5 351.6,110.8 362.9,110.2 374.2,109.7 385.5,109.2 396.8,108.8 408.0,108.4 419.3,108.1 430.6,107.7 441.9,107.5 453.2,107.2 464.5,107.0 475.8,106.8 487.1,106.6 498.4,106.4 509.7,106.3 521.0,106.1 532.2,106.0 543.5,105.9 554.8,105.8 566.1,105.7 577.4,105.6 588.7,105.6 600.0,105.5"/><text x="596.0" y="97.50803028124629" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#5c636f" text-anchor="end">settles at 0.60</text><polyline fill="none" stroke="#0b7a44" stroke-width="1.9" points="58.0,196.0 69.3,176.3 80.6,158.5 91.9,142.5 103.2,128.1 114.5,115.2 125.8,103.5 137.0,93.1 148.3,83.6 159.6,75.1 170.9,67.5 182.2,60.6 193.5,54.4 204.8,48.8 216.1,44.2 216.1,196.0 227.4,176.3 238.7,158.5 250.0,142.5 261.2,128.1 272.5,115.2 283.8,103.5 295.1,93.1 306.4,83.6 317.7,75.1 329.0,67.5 340.3,60.6 351.6,54.4 362.9,48.8 374.2,44.2 374.2,196.0 385.5,176.3 396.8,158.5 408.0,142.5 419.3,128.1 430.6,115.2 441.9,103.5 453.2,93.1 464.5,83.6 475.8,75.1 487.1,67.5 498.4,60.6 509.7,54.4 521.0,48.8 532.2,44.2 532.2,196.0 543.5,176.3 554.8,158.5 566.1,142.5 577.4,128.1 588.7,115.2 600.0,103.5"/><circle cx="216.08333333333331" cy="44.21428571428572" r="3.2" fill="#0b7a44"/><circle cx="374.16666666666663" cy="44.21428571428572" r="3.2" fill="#0b7a44"/><circle cx="532.25" cy="44.21428571428572" r="3.2" fill="#0b7a44"/><text x="222.08333333333331" y="35.21428571428572" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="600" fill="#0b7a44" text-anchor="start">spike, reset</text><line x1="64" y1="20" x2="88" y2="20" stroke="#0b7a44" stroke-width="2"/><text x="94" y="23" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="400" fill="#5c636f" text-anchor="start">I = 0.13</text><line x1="154" y1="20" x2="178" y2="20" stroke="#8a909b" stroke-width="1.4" stroke-dasharray="5 4"/><text x="184" y="23" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="400" fill="#5c636f" text-anchor="start">I = 0.06</text></svg>
+        <svg viewBox="0 0 640 232" width="640" height="232" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a909b"/></marker></defs><rect x="58" y="26" width="542" height="170" fill="#fbfbfc"/><line x1="58" y1="196.0" x2="600" y2="196.0" stroke="#d5d8de" stroke-width="1"/><text x="50" y="198.5" font-family="Times New Roman, Tinos, serif" font-size="8.3" font-weight="400" fill="#8a909b" text-anchor="end">0</text><line x1="58" y1="120.10714285714286" x2="600" y2="120.10714285714286" stroke="#d5d8de" stroke-width="1"/><text x="50" y="122.60714285714286" font-family="Times New Roman, Tinos, serif" font-size="8.3" font-weight="400" fill="#8a909b" text-anchor="end">0.5</text><line x1="58" y1="44.21428571428572" x2="600" y2="44.21428571428572" stroke="#c2c7ce" stroke-width="1" stroke-dasharray="4 3"/><text x="50" y="46.71428571428572" font-family="Times New Roman, Tinos, serif" font-size="8.3" font-weight="400" fill="#8a909b" text-anchor="end">1.0</text><text x="50" y="186.0" font-family="Times New Roman, Tinos, serif" font-size="9.0" font-weight="600" fill="#5c636f" text-anchor="end">v</text><text x="58.0" y="208" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="400" fill="#8a909b" text-anchor="middle">0</text><line x1="58.0" y1="196" x2="58.0" y2="200" stroke="#d5d8de"/><text x="137.04166666666666" y="208" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="400" fill="#8a909b" text-anchor="middle">7</text><line x1="137.04166666666666" y1="196" x2="137.04166666666666" y2="200" stroke="#d5d8de"/><text x="216.08333333333331" y="208" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="400" fill="#8a909b" text-anchor="middle">14</text><line x1="216.08333333333331" y1="196" x2="216.08333333333331" y2="200" stroke="#d5d8de"/><text x="295.125" y="208" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="400" fill="#8a909b" text-anchor="middle">21</text><line x1="295.125" y1="196" x2="295.125" y2="200" stroke="#d5d8de"/><text x="374.16666666666663" y="208" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="400" fill="#8a909b" text-anchor="middle">28</text><line x1="374.16666666666663" y1="196" x2="374.16666666666663" y2="200" stroke="#d5d8de"/><text x="453.2083333333333" y="208" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="400" fill="#8a909b" text-anchor="middle">35</text><line x1="453.2083333333333" y1="196" x2="453.2083333333333" y2="200" stroke="#d5d8de"/><text x="532.25" y="208" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="400" fill="#8a909b" text-anchor="middle">42</text><line x1="532.25" y1="196" x2="532.25" y2="200" stroke="#d5d8de"/><text x="600" y="222" font-family="Times New Roman, Tinos, serif" font-size="8.3" font-weight="400" fill="#8a909b" text-anchor="end">internal step</text><polyline fill="none" stroke="#8a909b" stroke-width="1.4" stroke-dasharray="5 4" points="58.0,196.0 69.3,186.9 80.6,178.7 91.9,171.3 103.2,164.7 114.5,158.7 125.8,153.3 137.0,148.5 148.3,144.1 159.6,140.2 170.9,136.7 182.2,133.5 193.5,130.6 204.8,128.1 216.1,125.8 227.4,123.7 238.7,121.8 250.0,120.1 261.2,118.6 272.5,117.2 283.8,116.0 295.1,114.9 306.4,113.9 317.7,113.0 329.0,112.2 340.3,111.5 351.6,110.8 362.9,110.2 374.2,109.7 385.5,109.2 396.8,108.8 408.0,108.4 419.3,108.1 430.6,107.7 441.9,107.5 453.2,107.2 464.5,107.0 475.8,106.8 487.1,106.6 498.4,106.4 509.7,106.3 521.0,106.1 532.2,106.0 543.5,105.9 554.8,105.8 566.1,105.7 577.4,105.6 588.7,105.6 600.0,105.5"/><text x="590.0" y="122.50803028124629" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="400" fill="#5c636f" text-anchor="end">settles at 0.60</text><polyline fill="none" stroke="#0b7a44" stroke-width="1.9" points="58.0,196.0 69.3,176.3 80.6,158.5 91.9,142.5 103.2,128.1 114.5,115.2 125.8,103.5 137.0,93.1 148.3,83.6 159.6,75.1 170.9,67.5 182.2,60.6 193.5,54.4 204.8,48.8 216.1,44.2 216.1,196.0 227.4,176.3 238.7,158.5 250.0,142.5 261.2,128.1 272.5,115.2 283.8,103.5 295.1,93.1 306.4,83.6 317.7,75.1 329.0,67.5 340.3,60.6 351.6,54.4 362.9,48.8 374.2,44.2 374.2,196.0 385.5,176.3 396.8,158.5 408.0,142.5 419.3,128.1 430.6,115.2 441.9,103.5 453.2,93.1 464.5,83.6 475.8,75.1 487.1,67.5 498.4,60.6 509.7,54.4 521.0,48.8 532.2,44.2 532.2,196.0 543.5,176.3 554.8,158.5 566.1,142.5 577.4,128.1 588.7,115.2 600.0,103.5"/><circle cx="216.08333333333331" cy="44.21428571428572" r="3.2" fill="#0b7a44"/><circle cx="374.16666666666663" cy="44.21428571428572" r="3.2" fill="#0b7a44"/><circle cx="532.25" cy="44.21428571428572" r="3.2" fill="#0b7a44"/><text x="210.08333333333331" y="57.21428571428572" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="600" fill="#0b7a44" text-anchor="end">spike → reset</text><text x="596" y="37.21428571428572" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="400" fill="#8a909b" text-anchor="end">threshold 1.0</text><line x1="64" y1="20" x2="88" y2="20" stroke="#0b7a44" stroke-width="2"/><text x="94" y="23" font-family="Times New Roman, Tinos, serif" font-size="8.5" font-weight="400" fill="#5c636f" text-anchor="start">I = 0.13</text><line x1="154" y1="20" x2="178" y2="20" stroke="#8a909b" stroke-width="1.4" stroke-dasharray="5 4"/><text x="184" y="23" font-family="Times New Roman, Tinos, serif" font-size="8.5" font-weight="400" fill="#5c636f" text-anchor="start">I = 0.06</text></svg>
         <figcaption><b>Figure 7.</b> Two neurons under constant drive, computed from Equation 1. With
             <i>I</i> = 0.13 (solid) the potential reaches the threshold on step 14 and resets, then repeats
             every 14 steps — a regular spike train. With <i>I</i> = 0.06 (dashed) the potential settles at
             0.60 and the neuron never fires, no matter how long it is left running.</figcaption>
     </figure>
 
-    <table>
-        <caption>Table 2. <span>The driven neuron of Figure 7, first fifteen steps</span></caption>
-        <thead>
-            <tr>
-                <th class="num">Step</th>
-                <th class="num">1</th>
-                <th class="num">2</th>
-                <th class="num">3</th>
-                <th class="num">4</th>
-                <th class="num">5</th>
-                <th class="num">6</th>
-                <th class="num">7</th>
-                <th class="num">8</th>
-                <th class="num">9</th>
-                <th class="num">10</th>
-                <th class="num">11</th>
-                <th class="num">12</th>
-                <th class="num">13</th>
-                <th class="num">14</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td class="num">v</td>
-                <td class="num">0.13</td><td class="num">0.25</td><td class="num">0.35</td><td class="num">0.45</td><td class="num">0.53</td><td class="num">0.61</td><td class="num">0.68</td><td class="num">0.74</td><td class="num">0.80</td><td class="num">0.85</td><td class="num">0.89</td><td class="num">0.93</td><td class="num">0.97</td><td class="num">1.00</td>
-            </tr>
-            <tr>
-                <td class="num">spike</td>
-                <td class="num">·</td><td class="num">·</td><td class="num">·</td><td class="num">·</td><td class="num">·</td><td class="num">·</td><td class="num">·</td><td class="num">·</td><td class="num">·</td><td class="num">·</td><td class="num">·</td><td class="num">·</td><td class="num">·</td><td class="num" style="color:#0b7a44;font-weight:600">spike</td>
-            </tr>
-        </tbody>
+    <table class="trace">
+        <caption>Table 2. <span>The driven neuron of Figure 7, steps 1 to 14</span></caption>
+        <thead><tr><th>Step</th><th class="num">1</th><th class="num">2</th><th class="num">3</th><th class="num">4</th><th class="num">5</th><th class="num">6</th><th class="num">7</th></tr></thead><tbody><tr><td>Potential v</td><td class="num">0.13</td><td class="num">0.25</td><td class="num">0.35</td><td class="num">0.45</td><td class="num">0.53</td><td class="num">0.61</td><td class="num">0.68</td></tr><tr><td>Spike</td><td class="num" style="color:#8a909b">no</td><td class="num" style="color:#8a909b">no</td><td class="num" style="color:#8a909b">no</td><td class="num" style="color:#8a909b">no</td><td class="num" style="color:#8a909b">no</td><td class="num" style="color:#8a909b">no</td><td class="num" style="color:#8a909b">no</td></tr></tbody><thead><tr><th>Step</th><th class="num">8</th><th class="num">9</th><th class="num">10</th><th class="num">11</th><th class="num">12</th><th class="num">13</th><th class="num">14</th></tr></thead><tbody><tr><td>Potential v</td><td class="num">0.74</td><td class="num">0.80</td><td class="num">0.85</td><td class="num">0.89</td><td class="num">0.93</td><td class="num">0.97</td><td class="num">1.00</td></tr><tr><td>Spike</td><td class="num" style="color:#8a909b">no</td><td class="num" style="color:#8a909b">no</td><td class="num" style="color:#8a909b">no</td><td class="num" style="color:#8a909b">no</td><td class="num" style="color:#8a909b">no</td><td class="num" style="color:#8a909b">no</td><td class="num" style="color:#0b7a44;font-weight:600">yes</td></tr></tbody>
     </table>
     <p class="tnote">Values are the recurrence with <i>I</i> = 0.13 and a reset to zero after a spike. The
         fourteenth step is the first crossing.</p>
 
-    <h2 id="c4-3"><span class="n">4.3</span>Reset, not refraction</h2>
+    <h2 id="c4-3"><span class="n">4.3</span>Reset, not refractory</h2>
 
     <p>The reset is instantaneous, which means a strongly driven neuron can fire in consecutive steps and a
         weakly driven one fires rarely. This is what makes the firing rate meaningful. If a neuron were forced
@@ -1253,12 +1300,12 @@
             size of the network.</p>
     </div>
 
-    <figure>
+    <figure class="match">
         <img src="images/04-match-card.png" alt="The match card during a noise burst: the court, the ball parked at the centre, both paddles, the state label noise burst, best rally 6, and the record strip with Matches 13 to 9, Balls 81 to 72, the sparkline and the verdict right takes it.">
-        <figcaption><b>Figure 8.</b> Mid-match, after a miss. The label reads <i>noise burst</i>, the ball is
-            parked at the centre while the culture is stimulated, and the record strip below reports the
-            cumulative matches (13–9), balls (81–72) and the last eight margins as a sparkline. The verdict in
-            words appears for a few seconds after a match closes.</figcaption>
+        <figcaption><b>Figure 8.</b> A match in progress, captured just after a miss. The label reads
+            <i>noise burst</i> and the ball is parked at the centre while the culture is stimulated; the score is
+            level because this match has just begun, while the strip underneath keeps the session's cumulative
+            matches (13–9), balls (81–72) and the last eight margins as a sparkline.</figcaption>
     </figure>
 
     <h2 id="c5-4"><span class="n">5.4</span>Why four internal steps per control step</h2>
@@ -1447,7 +1494,7 @@
         chosen to resemble stimulation rather than instruction.</p>
 
     <figure>
-        <svg viewBox="0 0 640 264" width="640" height="264" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a909b"/></marker></defs><rect x="232" y="20" width="190" height="48" rx="5" fill="#f4f5f7" stroke="#d5d8de"/><text x="244" y="41" font-family="Inter, system-ui, sans-serif" font-size="8.8" font-weight="600" fill="#17191d" text-anchor="start">Culture</text><text x="244" y="56" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#5c636f" text-anchor="start">spikes → rates → action</text><rect x="470" y="102" width="140" height="48" rx="5" fill="#f4f5f7" stroke="#d5d8de"/><text x="482" y="123" font-family="Inter, system-ui, sans-serif" font-size="8.8" font-weight="600" fill="#0b52c8" text-anchor="start">Court</text><text x="482" y="138" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#5c636f" text-anchor="start">ball, paddle, walls</text><rect x="232" y="186" width="190" height="48" rx="5" fill="#f4f5f7" stroke="#d5d8de"/><text x="244" y="207" font-family="Inter, system-ui, sans-serif" font-size="8.8" font-weight="600" fill="#0b7a44" text-anchor="start">Outcome</text><text x="244" y="222" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#5c636f" text-anchor="start">returned or missed</text><rect x="60" y="102" width="152" height="48" rx="5" fill="#f4f5f7" stroke="#d5d8de"/><text x="72" y="123" font-family="Inter, system-ui, sans-serif" font-size="8.8" font-weight="600" fill="#17191d" text-anchor="start">Update</text><text x="72" y="138" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#5c636f" text-anchor="start">W ← W + η · a · e</text><path d="M422,44 L446,44 L446,126 L462,126" fill="none" stroke="#8a909b" stroke-width="1.2" marker-end="url(#ar)"/><text x="430" y="88" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="start">action</text><path d="M540,150 L540,170 L327,170 L327,178" fill="none" stroke="#8a909b" stroke-width="1.2" marker-end="url(#ar)"/><text x="402" y="165" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="start">hit or miss</text><path d="M232,210 L212,210 L212,126 L204,126" fill="none" stroke="#8a909b" stroke-width="1.2" marker-end="url(#ar)"/><text x="196" y="232" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">reward r</text><path d="M136,102 L136,44 L224,44" fill="none" stroke="#8a909b" stroke-width="1.2" marker-end="url(#ar)"/><text x="140" y="84" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="start">next ball</text><text x="64" y="168" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="start">eligibility e</text><text x="64" y="180" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="start">decays 0.9975</text><text x="320" y="252" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#8a909b" text-anchor="middle">one ball: sense, act, resolve, learn — then the beat or the burst</text></svg>
+        <svg viewBox="0 0 640 264" width="640" height="264" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a909b"/></marker></defs><rect x="232" y="20" width="190" height="48" rx="5" fill="#f4f5f7" stroke="#d5d8de"/><text x="244" y="41" font-family="Times New Roman, Tinos, serif" font-size="9.9" font-weight="600" fill="#17191d" text-anchor="start">Culture</text><text x="244" y="56" font-family="Times New Roman, Tinos, serif" font-size="8.3" font-weight="400" fill="#5c636f" text-anchor="start">spikes → rates → action</text><rect x="470" y="102" width="140" height="48" rx="5" fill="#f4f5f7" stroke="#d5d8de"/><text x="482" y="123" font-family="Times New Roman, Tinos, serif" font-size="9.9" font-weight="600" fill="#0b52c8" text-anchor="start">Court</text><text x="482" y="138" font-family="Times New Roman, Tinos, serif" font-size="8.3" font-weight="400" fill="#5c636f" text-anchor="start">ball, paddle, walls</text><rect x="232" y="186" width="190" height="48" rx="5" fill="#f4f5f7" stroke="#d5d8de"/><text x="244" y="207" font-family="Times New Roman, Tinos, serif" font-size="9.9" font-weight="600" fill="#0b7a44" text-anchor="start">Outcome</text><text x="244" y="222" font-family="Times New Roman, Tinos, serif" font-size="8.3" font-weight="400" fill="#5c636f" text-anchor="start">returned or missed</text><rect x="60" y="102" width="152" height="48" rx="5" fill="#f4f5f7" stroke="#d5d8de"/><text x="72" y="123" font-family="Times New Roman, Tinos, serif" font-size="9.9" font-weight="600" fill="#17191d" text-anchor="start">Update</text><text x="72" y="138" font-family="Times New Roman, Tinos, serif" font-size="8.3" font-weight="400" fill="#5c636f" text-anchor="start">W ← W + η · a · e</text><path d="M422,44 L446,44 L446,126 L462,126" fill="none" stroke="#8a909b" stroke-width="1.2" marker-end="url(#ar)"/><text x="430" y="88" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="400" fill="#8a909b" text-anchor="start">action</text><path d="M540,150 L540,170 L327,170 L327,178" fill="none" stroke="#8a909b" stroke-width="1.2" marker-end="url(#ar)"/><text x="402" y="165" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="400" fill="#8a909b" text-anchor="start">hit or miss</text><path d="M232,210 L212,210 L212,126 L204,126" fill="none" stroke="#8a909b" stroke-width="1.2" marker-end="url(#ar)"/><text x="196" y="232" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="400" fill="#8a909b" text-anchor="middle">reward r</text><path d="M136,102 L136,44 L224,44" fill="none" stroke="#8a909b" stroke-width="1.2" marker-end="url(#ar)"/><text x="140" y="84" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="400" fill="#8a909b" text-anchor="start">next ball</text><text x="64" y="168" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="400" fill="#8a909b" text-anchor="start">eligibility e</text><text x="64" y="180" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="400" fill="#8a909b" text-anchor="start">decays 0.9975</text><text x="320" y="252" font-family="Times New Roman, Tinos, serif" font-size="8.3" font-weight="400" fill="#8a909b" text-anchor="middle">one ball: sense, act, resolve, learn — then the beat or the burst</text></svg>
         <figcaption><b>Figure 9.</b> The learning loop for one ball. The culture acts, the ball resolves, and
             the outcome drives both the weight update (through eligibility and reward) and the stimulation that
             follows. The next ball is served toward the side that just failed.</figcaption>
@@ -1533,7 +1580,7 @@
         do by chance with fixed random weights.</p>
 
     <figure>
-        <svg viewBox="0 0 640 244" width="640" height="244" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a909b"/></marker></defs><rect x="56" y="30" width="548" height="182" fill="#fbfbfc"/><line x1="56" y1="212.0" x2="604" y2="212.0" stroke="#c2c7ce" stroke-width="1"/><text x="48" y="214.5" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#8a909b" text-anchor="end">0</text><line x1="56" y1="166.5" x2="604" y2="166.5" stroke="#c2c7ce" stroke-width="1"/><text x="48" y="169.0" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#8a909b" text-anchor="end">25</text><line x1="56" y1="121.0" x2="604" y2="121.0" stroke="#aab0b9" stroke-width="1" stroke-dasharray="5 4"/><text x="48" y="123.5" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#8a909b" text-anchor="end">50</text><line x1="56" y1="75.5" x2="604" y2="75.5" stroke="#c2c7ce" stroke-width="1"/><text x="48" y="78.0" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#8a909b" text-anchor="end">75</text><line x1="56" y1="30.0" x2="604" y2="30.0" stroke="#c2c7ce" stroke-width="1"/><text x="48" y="32.5" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#8a909b" text-anchor="end">100</text><text x="48" y="22" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#8a909b" text-anchor="end">%</text><text x="56.0" y="225" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">100</text><line x1="56.0" y1="212" x2="56.0" y2="216" stroke="#d5d8de"/><text x="165.60000000000002" y="225" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">200</text><line x1="165.60000000000002" y1="212" x2="165.60000000000002" y2="216" stroke="#d5d8de"/><text x="275.20000000000005" y="225" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">300</text><line x1="275.20000000000005" y1="212" x2="275.20000000000005" y2="216" stroke="#d5d8de"/><text x="384.8" y="225" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">400</text><line x1="384.8" y1="212" x2="384.8" y2="216" stroke="#d5d8de"/><text x="494.40000000000003" y="225" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">500</text><line x1="494.40000000000003" y1="212" x2="494.40000000000003" y2="216" stroke="#d5d8de"/><text x="604.0" y="225" font-family="Inter, system-ui, sans-serif" font-size="7.2" font-weight="400" fill="#8a909b" text-anchor="middle">600</text><line x1="604.0" y1="212" x2="604.0" y2="216" stroke="#d5d8de"/><text x="604" y="239" font-family="Inter, system-ui, sans-serif" font-size="7.4" font-weight="400" fill="#8a909b" text-anchor="end">balls</text><polyline fill="none" stroke="#9aa1ab" stroke-width="1.1" opacity=".75" points="56.0,130.1 165.6,79.1 275.2,130.1 384.8,108.3 494.4,84.6 604.0,102.8"/><polyline fill="none" stroke="#9aa1ab" stroke-width="1.1" opacity=".75" points="56.0,133.7 165.6,130.1 275.2,111.9 384.8,88.2 494.4,108.3 604.0,115.5"/><polyline fill="none" stroke="#9aa1ab" stroke-width="1.1" opacity=".75" points="56.0,151.9 165.6,151.9 275.2,84.6 384.8,48.2 494.4,30.0 604.0,30.0"/><polyline fill="none" stroke="#9aa1ab" stroke-width="1.1" opacity=".75" points="56.0,157.4 165.6,133.7 275.2,133.7 384.8,97.3 494.4,42.7 604.0,30.0"/><polyline fill="none" stroke="#9aa1ab" stroke-width="1.1" opacity=".75" points="56.0,151.9 165.6,97.3 275.2,70.0 384.8,33.6 494.4,30.0 604.0,30.0"/><polyline fill="none" stroke="#9aa1ab" stroke-width="1.1" opacity=".75" points="56.0,148.3 165.6,124.6 275.2,166.5 384.8,93.7 494.4,111.9 604.0,51.8"/><polyline fill="none" stroke="#0b7a44" stroke-width="2.4" points="56.0,144.7 165.6,119.2 275.2,115.5 384.8,77.3 494.4,68.2 604.0,59.1"/><polyline fill="none" stroke="#0b52c8" stroke-width="2" stroke-dasharray="6 4" points="56.0,173.8 165.6,159.2 275.2,142.8 384.8,168.3 494.4,162.9 604.0,157.4"/><circle cx="56.0" cy="144.7" r="2.6" fill="#0b7a44"/><circle cx="165.6" cy="119.2" r="2.6" fill="#0b7a44"/><circle cx="275.2" cy="115.5" r="2.6" fill="#0b7a44"/><circle cx="384.8" cy="77.3" r="2.6" fill="#0b7a44"/><circle cx="494.4" cy="68.2" r="2.6" fill="#0b7a44"/><circle cx="604.0" cy="59.1" r="2.6" fill="#0b7a44"/><line x1="60" y1="20" x2="84" y2="20" stroke="#0b7a44" stroke-width="2.4"/><text x="90" y="23" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="400" fill="#5c636f" text-anchor="start">plastic mean (n = 6)</text><line x1="208" y1="20" x2="232" y2="20" stroke="#0b52c8" stroke-width="2" stroke-dasharray="6 4"/><text x="238" y="23" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="400" fill="#5c636f" text-anchor="start">frozen controls (n = 2)</text><line x1="386" y1="20" x2="410" y2="20" stroke="#9aa1ab" stroke-width="1.1"/><text x="416" y="23" font-family="Inter, system-ui, sans-serif" font-size="7.6" font-weight="400" fill="#5c636f" text-anchor="start">single culture</text></svg>
+        <svg viewBox="0 0 640 244" width="640" height="244" role="img"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a909b"/></marker></defs><rect x="56" y="30" width="548" height="182" fill="#fbfbfc"/><line x1="56" y1="212.0" x2="604" y2="212.0" stroke="#c2c7ce" stroke-width="1"/><text x="48" y="214.5" font-family="Times New Roman, Tinos, serif" font-size="8.3" font-weight="400" fill="#8a909b" text-anchor="end">0</text><line x1="56" y1="166.5" x2="604" y2="166.5" stroke="#c2c7ce" stroke-width="1"/><text x="48" y="169.0" font-family="Times New Roman, Tinos, serif" font-size="8.3" font-weight="400" fill="#8a909b" text-anchor="end">25</text><line x1="56" y1="121.0" x2="604" y2="121.0" stroke="#aab0b9" stroke-width="1" stroke-dasharray="5 4"/><text x="48" y="123.5" font-family="Times New Roman, Tinos, serif" font-size="8.3" font-weight="400" fill="#8a909b" text-anchor="end">50</text><line x1="56" y1="75.5" x2="604" y2="75.5" stroke="#c2c7ce" stroke-width="1"/><text x="48" y="78.0" font-family="Times New Roman, Tinos, serif" font-size="8.3" font-weight="400" fill="#8a909b" text-anchor="end">75</text><line x1="56" y1="30.0" x2="604" y2="30.0" stroke="#c2c7ce" stroke-width="1"/><text x="48" y="32.5" font-family="Times New Roman, Tinos, serif" font-size="8.3" font-weight="400" fill="#8a909b" text-anchor="end">100</text><text x="56.0" y="225" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="400" fill="#8a909b" text-anchor="middle">100</text><line x1="56.0" y1="212" x2="56.0" y2="216" stroke="#d5d8de"/><text x="165.60000000000002" y="225" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="400" fill="#8a909b" text-anchor="middle">200</text><line x1="165.60000000000002" y1="212" x2="165.60000000000002" y2="216" stroke="#d5d8de"/><text x="275.20000000000005" y="225" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="400" fill="#8a909b" text-anchor="middle">300</text><line x1="275.20000000000005" y1="212" x2="275.20000000000005" y2="216" stroke="#d5d8de"/><text x="384.8" y="225" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="400" fill="#8a909b" text-anchor="middle">400</text><line x1="384.8" y1="212" x2="384.8" y2="216" stroke="#d5d8de"/><text x="494.40000000000003" y="225" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="400" fill="#8a909b" text-anchor="middle">500</text><line x1="494.40000000000003" y1="212" x2="494.40000000000003" y2="216" stroke="#d5d8de"/><text x="604.0" y="225" font-family="Times New Roman, Tinos, serif" font-size="8.1" font-weight="400" fill="#8a909b" text-anchor="middle">600</text><line x1="604.0" y1="212" x2="604.0" y2="216" stroke="#d5d8de"/><text x="604" y="239" font-family="Times New Roman, Tinos, serif" font-size="8.3" font-weight="400" fill="#8a909b" text-anchor="end">balls</text><polyline fill="none" stroke="#9aa1ab" stroke-width="1.1" opacity=".75" points="56.0,130.1 165.6,79.1 275.2,130.1 384.8,108.3 494.4,84.6 604.0,102.8"/><polyline fill="none" stroke="#9aa1ab" stroke-width="1.1" opacity=".75" points="56.0,133.7 165.6,130.1 275.2,111.9 384.8,88.2 494.4,108.3 604.0,115.5"/><polyline fill="none" stroke="#9aa1ab" stroke-width="1.1" opacity=".75" points="56.0,151.9 165.6,151.9 275.2,84.6 384.8,48.2 494.4,30.0 604.0,30.0"/><polyline fill="none" stroke="#9aa1ab" stroke-width="1.1" opacity=".75" points="56.0,157.4 165.6,133.7 275.2,133.7 384.8,97.3 494.4,42.7 604.0,30.0"/><polyline fill="none" stroke="#9aa1ab" stroke-width="1.1" opacity=".75" points="56.0,151.9 165.6,97.3 275.2,70.0 384.8,33.6 494.4,30.0 604.0,30.0"/><polyline fill="none" stroke="#9aa1ab" stroke-width="1.1" opacity=".75" points="56.0,148.3 165.6,124.6 275.2,166.5 384.8,93.7 494.4,111.9 604.0,51.8"/><polyline fill="none" stroke="#0b7a44" stroke-width="2.4" points="56.0,144.7 165.6,119.2 275.2,115.5 384.8,77.3 494.4,68.2 604.0,59.1"/><polyline fill="none" stroke="#0b52c8" stroke-width="2" stroke-dasharray="6 4" points="56.0,173.8 165.6,159.2 275.2,142.8 384.8,168.3 494.4,162.9 604.0,157.4"/><circle cx="56.0" cy="144.7" r="2.6" fill="#0b7a44"/><circle cx="165.6" cy="119.2" r="2.6" fill="#0b7a44"/><circle cx="275.2" cy="115.5" r="2.6" fill="#0b7a44"/><circle cx="384.8" cy="77.3" r="2.6" fill="#0b7a44"/><circle cx="494.4" cy="68.2" r="2.6" fill="#0b7a44"/><circle cx="604.0" cy="59.1" r="2.6" fill="#0b7a44"/><line x1="60" y1="20" x2="84" y2="20" stroke="#0b7a44" stroke-width="2.4"/><text x="90" y="23" font-family="Times New Roman, Tinos, serif" font-size="8.5" font-weight="400" fill="#5c636f" text-anchor="start">plastic mean (n = 6)</text><line x1="208" y1="20" x2="232" y2="20" stroke="#0b52c8" stroke-width="2" stroke-dasharray="6 4"/><text x="238" y="23" font-family="Times New Roman, Tinos, serif" font-size="8.5" font-weight="400" fill="#5c636f" text-anchor="start">frozen controls (n = 2)</text><line x1="386" y1="20" x2="410" y2="20" stroke="#9aa1ab" stroke-width="1.1"/><text x="416" y="23" font-family="Times New Roman, Tinos, serif" font-size="8.5" font-weight="400" fill="#5c636f" text-anchor="start">single culture</text></svg>
         <figcaption><b>Figure 10.</b> Return rate per hundred balls, from the headless run. Thin grey lines are
             the six plastic cultures; the solid green line is their mean; the dashed blue line is the mean of
             the two frozen controls. The horizontal rule marks fifty percent. The take-off is not gradual:
@@ -1633,10 +1680,11 @@
         than a list: a reader can see at a glance whether one side is pulling away or the two are trading
         matches.</p>
 
-    <figure>
+    <figure class="phone">
         <img src="images/09-phone-match.png" alt="The match card on a phone: the court with two paddles and a ball, the state line, Matches 9 to 14 and Balls 69 to 85, the sparkline of eight margins, the verdict left takes it, and a Reset record control.">
-        <figcaption><b>Figure 11.</b> The match card at phone width. The record strip moves to two rows: the
-            counters and the sparkline on the first, the verdict and the reset control on the second. The reset
+        <figcaption><b>Figure 11.</b> The match card at phone width, early in a fresh match: the score is level
+            at 0–0 while the record below still holds the session's matches and balls. The strip moves to two
+            rows here: counters and sparkline on the first, verdict and reset control on the second. The reset
             asks for confirmation, because it is the one control that throws information away.</figcaption>
     </figure>
 
@@ -2012,10 +2060,12 @@ for (let m = 0; m &lt; NO; m++) { let s = 0; for (let j = 0; j &lt; NC; j++)s +=
             Press. The vocabulary used in Table 5, and the contrast with gradient-based policy learning.</li>
     </ol>
 
-    <p style="margin-top:8mm; color:#5c636f; font-family:Inter, system-ui, sans-serif; font-size:8.6pt; line-height:1.6;">
-        Report prepared for the PetriPong project. Source, live demonstration and issue tracker:
+    <p style="margin-top:8mm; color:#5c636f; font-family:'Times New Roman', Tinos, serif; font-size:9.6pt; line-height:1.55;">
+        Report prepared by Istiak Alam for the PetriPong project. Source and issue tracker:
         github.com/Istiaq-Alam/PetriPong · istiaq-alam.github.io/PetriPong.
         Screenshots are of the shipping page; measurements are from its unmodified simulation core.
+        <a href="https://github.com/Istiak-Alam/PetriPong">Repository</a> ·
+        <a href="https://istiaq-alam.github.io/PetriPong/">Live page</a>
     </p>
 </section>
 

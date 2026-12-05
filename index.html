@@ -593,6 +593,83 @@
             font-weight: 800;
         }
 
+        /* the straight answer sits beside the one long-form document the page
+           offers: same grid line, a card that opens the report in a new tab */
+        .note-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 288px;
+            gap: var(--s-4);
+            margin-top: var(--s-5);
+            align-items: stretch;
+        }
+
+        .note-row .note {
+            margin-top: 0;
+            max-width: none;
+        }
+
+        .doc-card {
+            display: flex;
+            flex-direction: column;
+            gap: var(--s-2);
+            padding: var(--s-5);
+            background: var(--surface);
+            border: 1px solid var(--hairline);
+            border-radius: var(--r-card);
+            color: var(--ink);
+            text-decoration: none;
+        }
+
+        .doc-card:hover {
+            border-color: color-mix(in srgb, var(--primary) 60%, var(--hairline));
+            background: var(--surface-2);
+        }
+
+        .doc-card:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        .doc-kicker {
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .03em;
+            text-transform: uppercase;
+        }
+
+        .doc-title {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -.01em;
+        }
+
+        .doc-meta {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .doc-copy {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .doc-open {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--s-2);
+            margin-top: auto;
+            padding-top: var(--s-3);
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .doc-open svg {
+            width: 14px;
+            height: 14px;
+        }
+
         .sr-only {
             position: absolute;
             width: 1px;
@@ -608,6 +685,15 @@
         @media (max-width: 900px) {
             .stage {
                 grid-template-columns: minmax(0, 1fr);
+            }
+
+            .note-row {
+                grid-template-columns: minmax(0, 1fr);
+                gap: var(--s-3);
+            }
+
+            .doc-card {
+                max-width: 420px;
             }
 
             .side {
@@ -1206,10 +1292,26 @@
                         stays balanced. Repeat for a few hundred balls and the mesh finds a paddle.</p>
                 </li>
             </ol>
-            <p class="note"><b>Straight answer:</b> this is a simplified model, not a model of real neurons. The
-                experiment is the mapping, calm beat = reward and noise = punishment, borrowed from the real
-                "brain cells in a dish" work. The learning itself is a plain reward-modulated Hebbian rule, the same
-                idea behind modern policy-gradient methods, shrunk down until you can see every synapse.</p>
+            <div class="note-row">
+                <p class="note"><b>Straight answer:</b> this is a simplified model, not a model of real neurons. The
+                    experiment is the mapping, calm beat = reward and noise = punishment, borrowed from the real
+                    "brain cells in a dish" work. The learning itself is a plain reward-modulated Hebbian rule, the same
+                    idea behind modern policy-gradient methods, shrunk down until you can see every synapse.</p>
+
+                <a class="doc-card" href="docs/PetriPong-Report.pdf" target="_blank" rel="noopener">
+                    <span class="doc-kicker">Documentation</span>
+                    <span class="doc-title">The full report</span>
+                    <span class="doc-meta">PDF on A4 · illustrated · measured results</span>
+                    <span class="doc-copy">How the sixty-four neurons learn: the threshold, the learning rule,
+                        the measured curves and the two-dish duel.</span>
+                    <span class="doc-open">Open the report
+                        <svg viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor"
+                            stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 7h8M8 4l3 3-3 3" />
+                        </svg>
+                    </span>
+                </a>
+            </div>
         </section>
     </main>
 
