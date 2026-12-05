@@ -8,9 +8,9 @@ In the two-dish mode there are two of these cultures, one behind each paddle, an
 they are trained at the same time in the same court.
 
 
-Live page: https://istiaq-alam.github.io/PetriPong/ ·
-Source: https://github.com/Istiaq-Alam/PetriPong ·
-Report: [`docs/PetriPong-Report.pdf`](docs/PetriPong-Report.pdf)
+- Live page: https://istiaq-alam.github.io/PetriPong/ 
+- Source: https://github.com/Istiaq-Alam/PetriPong 
+- Report: [`docs/PetriPong-Report.pdf`](docs/PetriPong-Report.pdf)
 
 ---
 
