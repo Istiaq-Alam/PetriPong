@@ -12,7 +12,7 @@ they are trained at the same time in the same court.
 
 - Live page: https://istiaq-alam.github.io/PetriPong/ 
 - Report: [`docs/PetriPong-Report.pdf`](docs/PetriPong-Report.pdf)
-
+     
 ---
 
 ## 1. What this project is
